@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive inference-speed and memory benchmark of machine learning interatomic potentials on a single NVIDIA B300 GPU.">
+  <title>MLIP Inference Speed Benchmark</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-menu is-active" style="justify-content:center;">
+    <a class="navbar-item" href="https://tkreiman.github.io" aria-label="Home">&#8962;&nbsp;Home</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-widescreen has-text-centered">
+      <h1 class="title is-2 publication-title">How Fast Are Machine Learning Interatomic Potentials?</h1>
+      <div class="content summary has-text-justified">
+        <p>
+          A head-to-head inference benchmark of public machine learning interatomic potentials (MLIPs)
+          on a single <b>NVIDIA B300</b> GPU. Every model computes energy and conservative (gradient) forces
+          for the same two systems, a periodic <b>Cu fcc crystal</b> and a non-periodic <b>water droplet</b>,
+          at sizes from tens of atoms up to tens of millions. Each model runs through its own fastest public
+          inference path. The top row shows simulation speed (ns/day at an adjustable MD timestep, or raw time per step) and the bottom row shows peak GPU memory.
+          A series stops at the model's first out-of-memory size or failure.
+        </p>
+        <p class="hint">
+          Drag to zoom (all panels share the atom-count axis) &middot; double-click to reset &middot;
+          click legend entries to show/hide models &middot; hover a point for details.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container is-fluid viz-root">
+
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">Top row metric</span>
+        <div class="seg" id="metric-seg" role="radiogroup">
+          <button data-metric="ms_per_step">ms / step</button>
+          <button data-metric="us_per_atom_step">&micro;s / atom-step</button>
+          <button data-metric="atom_steps_per_s">atom-steps / s</button>
+          <button data-metric="ns_per_day" class="active">ns / day</button>
+        </div>
+      </div>
+      <div class="control-group" id="dt-group">
+        <label class="control-label" for="dt-input">MD timestep</label>
+        <input id="dt-input" class="dt-input" type="number" min="0.1" max="10" step="0.1" value="1">
+        <span class="dt-unit">fs</span>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Y scale</span>
+        <div class="seg" id="yscale-seg" role="radiogroup">
+          <button data-scale="log" class="active">log</button>
+          <button data-scale="linear">linear</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <button class="plain-btn" id="reset-zoom">Reset zoom</button>
+        <a class="plain-btn" href="./mlip_speed_sweep.json" download>Download data (JSON)</a>
+      </div>
+    </div>
+
+    <div class="viz-layout">
+      <div id="plot" class="plot"></div>
+
+      <aside class="legend-panel" aria-label="Model legend and selector">
+        <div class="legend-head">
+          <span class="control-label">Models</span>
+          <span>
+            <button class="link-btn" id="sel-all">all</button> /
+            <button class="link-btn" id="sel-none">none</button>
+          </span>
+        </div>
+        <div id="legend"></div>
+      </aside>
+    </div>
+
+    <div class="content notes">
+      <h3 class="title is-5">Setup &amp; caveats</h3>
+      <ul id="notes-list"></ul>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="content has-text-centered">
+    <p>Tobias Kreiman &middot; <a href="https://tkreiman.github.io">tkreiman.github.io</a></p>
+  </div>
+</footer>
+
+<script src="./static/js/plot.js"></script>
+</body>
+</html>
