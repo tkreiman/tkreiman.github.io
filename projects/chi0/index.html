@@ -101,7 +101,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <section class="sec alt" id="scaling"><div class="wrap">
   <div class="kicker">Efficiency</div>
   <h2>Efficient use of Modern Hardware Leads to Speed and Memory Gains</h2>
-  <p class="desc">Energy and conservative forces on one B300 for a Cu crystal and a water droplet, from tens of atoms to tens of millions. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
+  <p class="desc">Energy and conservative forces on one B300 for a Cu crystal, from tens of atoms to tens of millions. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
   <div class="card mfucard tcard" id="mfu">
     <div class="mfu-l"><h4>Training efficiency on a B300</h4>
       <div class="sb">Model FLOPs utilization (MFU): the share of the GPU&rsquo;s peak throughput that goes into useful model compute.</div>
@@ -109,14 +109,10 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
     <div class="mfu-r"><b>50&times;</b><span>higher training MFU than UMA-S-1.2.1</span></div>
   </div>
   <div class="controls">
-    <div class="cg"><span class="cl">System</span>
-      <div class="seg" id="sp-sys"><button data-v="cu" class="on">Cu crystal (periodic)</button><button data-v="water">Water droplet</button></div></div>
     <div class="cg"><span class="cl">Speed metric</span>
       <div class="seg" id="sp-metric"><button data-v="ns" class="on">ns / day</button><button data-v="ms">ms / step</button><button data-v="us">µs / atom-step</button></div></div>
     <div class="cg" id="dt-group"><span class="cl">MD timestep</span>
       <input id="sp-dt" type="number" min="0.1" max="10" step="0.1" value="1" style="width:60px;border:1px solid var(--line);border-radius:6px;padding:.2rem .4rem"> <span>fs</span></div>
-    <div class="cg"><span class="cl">Memory unit</span>
-      <div class="seg" id="sp-mem"><button data-v="gb" class="on">GB</button><button data-v="perAtom">MB / 1k atoms</button></div></div>
     <div class="cg"><button class="btn" id="sp-core">Key models</button><button class="btn" id="sp-all">Show all</button><button class="btn" id="sp-chi">χ₀ only</button></div>
   </div>
   <div class="card"><div id="speed-plot" class="plot" style="height:760px"></div></div>

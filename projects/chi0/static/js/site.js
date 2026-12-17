@@ -136,9 +136,9 @@
     const KEY = new Set(['chi0 Teacher (bf16)', 'chi0 L (bf16)', 'chi0 M (bf16)', 'chi0 S (bf16)', 'UMA-S nitro', 'UMA-M tf32', 'MACE-POLAR-1 L', 'PET-OMol L', 'DPA4-Pro', 'DPA4-Nano', 'OrbMol-v2']);
     let vis = new Set(models.filter(m => KEY.has(m.name)).map(m => m.name));
     const st = { sys: 'cu', metric: 'ns', mem: 'gb' };
-    const sysSeg = seg('sp-sys', v => { st.sys = v; draw(); });
+    const sysSeg = () => 'cu';
     const metSeg = seg('sp-metric', v => { st.metric = v; $('#dt-group').style.display = v === 'ns' ? '' : 'none'; draw(); });
-    const memSeg = seg('sp-mem', v => { st.mem = v; draw(); });
+    const memSeg = () => 'gb';
     $('#sp-dt').addEventListener('input', draw);
     $('#sp-core').onclick = () => { vis = new Set(models.filter(m => KEY.has(m.name)).map(m => m.name)); draw(); };
     $('#sp-all').onclick = () => { vis = new Set(models.map(m => m.name)); draw(); };
