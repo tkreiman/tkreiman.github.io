@@ -242,5 +242,16 @@
     reveal(card, () => card.classList.add('rev'), 0.4);
   })();
 
+  // ------------------------------------------------------------ link buttons (placeholders)
+  (function links() {
+    ['paper', 'code', 'weights'].forEach(k => $('#lnk-' + k).addEventListener('click', e => e.preventDefault()));
+    const BIB = '@article{chi0,\n  title={$\\chi_0$: ...},\n  author={Authors},\n  journal={arXiv preprint},\n  year={2026}\n}';
+    const b = $('#lnk-cite');
+    b.addEventListener('click', () => {
+      const done = () => { const t = b.innerHTML; b.innerHTML = '&#10003; Copied!'; setTimeout(() => { b.innerHTML = t; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(BIB).then(done, done); else done();
+    });
+  })();
+
   window.__viz = { animate, reveal, progressive, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU };
 })();
