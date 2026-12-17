@@ -1,0 +1,203 @@
+(function () {
+  'use strict';
+  const { C, CFG, axis, baseLayout, loadJSON, fail, $, $$, mae } = window.CHI;
+  const { animate, reveal, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU } = window.__viz;
+  const chiLabel = 'χ₀';
+  const growBars = (id, ys, axisKey) => window.__viz.progressive(1000, f => {
+    const e = ease(f); Plotly.restyle(id, { [axisKey || 'y']: ys.map(v => v.map(x => x * e)) }, ys.map((_, i) => i));
+  });
+
+  // ------------------------------------------------------------ 1B water: peak positions and heights
+  loadJSON('./data/rdf.json').then(function (D) {
+    const ex = D.expt, sg = D.depths;
+    function ext(r, g, lo, hi, kind) {
+      let bi = -1;
+      for (let i = 1; i < r.length - 1; i++) { if (r[i] < lo || r[i] > hi) continue; if (bi < 0 || (kind === 'max' ? g[i] > g[bi] : g[i] < g[bi])) bi = i; }
+      const y0 = g[bi - 1], y1 = g[bi], y2 = g[bi + 1], den = y0 - 2 * y1 + y2, dx = den !== 0 ? 0.5 * (y0 - y2) / den : 0, h = r[bi + 1] - r[bi];
+      return { r: r[bi] + dx * h, g: y1 - 0.25 * (y0 - y2) * dx };
+    }
+    const feat = (r, oo, oh, hh) => [ext(r, oo, 2.4, 3.2, 'max'), ext(r, oo, 3.1, 3.9, 'min'), ext(r, oo, 4.0, 5.0, 'max'), ext(r, oh, 1.5, 2.3, 'max'), ext(r, hh, 2.1, 2.7, 'max')];
+    const E = feat(ex.r_A, ex.gOO, ex.gOH, ex.gHH), S = feat(sg.r_A, sg.gOO_depth0, sg.gOH_depth0, sg.gHH_depth0);
+    const names = ['O–O<br>1st peak', 'O–O<br>1st minimum', 'O–O<br>2nd peak', 'O–H<br>H-bond peak', 'H–H<br>1st peak'];
+    function mk(id, key, ylab, rng) {
+      const ev = E.map(o => o[key]), sv = S.map(o => o[key]), z = ev.map(() => 0);
+      const tr = (name, y, col, line) => ({ type: 'bar', name, x: names, y: z, text: y.map(v => v.toFixed(2)), textposition: 'outside', cliponaxis: false, marker: { color: col, line: { color: line, width: 2 } }, hovertemplate: name + '<br>%{x}: %{text}<extra></extra>' });
+      Plotly.react(id, [tr('Experiment (Soper 2013)', ev, '#cfcdc6', '#6b6a66'), tr(chiLabel + ', 1B-atom droplet', sv, C.chi + 'cc', C.chiDeep)],
+        baseLayout({ barmode: 'group', bargap: .25, yaxis: axis(ylab, { range: rng }), xaxis: { tickfont: { size: 11 } }, legend: { orientation: 'h', y: 1.12 }, margin: { l: 60, r: 10, t: 30, b: 50 } }), CFG);
+      reveal($('#' + id), () => growBars(id, [ev, sv]), 0.4);
+    }
+    mk('peak-pos', 'r', 'Position (Å)', [0, 5.6]);
+    mk('peak-hgt', 'g', 'Height of g(r)', [0, 2.9]);
+  }).catch(e => fail('peak-pos', e));
+
+  // ------------------------------------------------------------ density simulation cartoon
+  loadJSON('./data/density.json').then(function (D) {
+    const rd = $('#sim-read'), cv = $('#sim');
+    const SYS = 'acetic_acid', MODEL = 'chi0 Teacher + D4', NAME = 'acetic acid', set = 'liquids';
+    let cur = null;
+    const rowOf = (s, sys, m) => (D[s][m] || []).find(r => r.sys === sys);
+    // --- soft-disc 2D molecular dynamics
+    const N = 70; let P = [], api, rho = [], T_END = 7;
+    let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const phiOf = r => 0.30 + 0.17 * r;
+    function setup() {
+      const row = rowOf(set, SYS, MODEL); if (!row) return;
+      cur = { exp: row.exp, sim: row.v, name: NAME, model: MODEL, set };
+      const L0 = Math.sqrt(N * Math.PI * 0.25 / phiOf(cur.sim * 0.72)); P = [];
+      const n = Math.ceil(Math.sqrt(N));
+      for (let i = 0; i < N; i++) P.push({ x: ((i % n) + 0.5 + 0.2 * (rnd() - .5)) / n * L0, y: (Math.floor(i / n) + 0.5 + 0.2 * (rnd() - .5)) / n * L0, vx: rnd() - .5, vy: rnd() - .5, a: rnd() * TAU, w: 0 });
+      cur.L = L0; rho = []; api && api.restart();
+    }
+    function rhoAt(t) {
+      const e = Math.exp(-t / 1.6);
+      return cur.sim + (0.72 * cur.sim - cur.sim) * e * Math.cos(TAU * t / 2.6) + 0.004 * cur.sim * Math.sin(t * 7.3) * (1 - e * 0.5);
+    }
+    function step(L) {
+      const dt = 0.012;
+      for (const p of P) { p.fx = 0; p.fy = 0; }
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+        let dx = P[i].x - P[j].x, dy = P[i].y - P[j].y; dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L);
+        const r2 = dx * dx + dy * dy; if (r2 < 1.05) { const r = Math.sqrt(r2) + 1e-6, f = 45 * (1.02 - r) / r; P[i].fx += f * dx; P[i].fy += f * dy; P[j].fx -= f * dx; P[j].fy -= f * dy; }
+      }
+      for (const p of P) {
+        p.vx = (p.vx + p.fx * dt) * 0.995 + (rnd() - .5) * 0.12; p.vy = (p.vy + p.fy * dt) * 0.995 + (rnd() - .5) * 0.12;
+        const v = Math.hypot(p.vx, p.vy); if (v > 4) { p.vx *= 4 / v; p.vy *= 4 / v; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.w = p.w * 0.98 + (rnd() - .5) * 0.6; p.a += p.w * dt * 3;
+        p.x = (p.x % L + L) % L; p.y = (p.y % L + L) % L;
+      }
+    }
+    function draw(c, W, H, t) {
+      if (!cur) return;
+      const tt = Math.min(t, T_END + 100), r = rhoAt(Math.min(t, 1e3));
+      const Lnew = Math.sqrt(N * Math.PI * 0.25 / phiOf(r)), k = Lnew / cur.L; P.forEach(p => { p.x *= k; p.y *= k; }); cur.L = Lnew;
+      for (let s = 0; s < 3; s++) step(cur.L);
+      const Leq = Math.sqrt(N * Math.PI * 0.25 / phiOf(cur.sim)), S = H * 0.8 / Leq / 1.0, bx = W * 0.5 - cur.L * S / 2 - W * 0.12, by = H * 0.5 - cur.L * S / 2 - 6;
+      c.fillStyle = 'rgba(80,130,200,.08)'; c.fillRect(bx, by, cur.L * S, cur.L * S);
+      c.strokeStyle = 'rgba(180,200,230,.8)'; c.lineWidth = 2; c.strokeRect(bx, by, cur.L * S, cur.L * S);
+      c.save(); c.beginPath(); c.rect(bx, by, cur.L * S, cur.L * S); c.clip();
+      // acetic acid, CH3-C(=O)-OH, in the molecule frame (units of the disc diameter)
+      const AA = [[-0.42, 0.10, 'C', .19], [0.02, 0.0, 'C', .19], [0.26, -0.34, 'O', .18], [0.30, 0.28, 'O', .18], [0.56, 0.34, 'H', .09], [-0.60, -0.14, 'H', .09], [-0.55, 0.34, 'H', .09], [-0.62, 0.16, 'H', .09]];
+      const AB = [[0, 1], [1, 2], [1, 3], [3, 4], [0, 5], [0, 6]];
+      for (const p of P) {
+        const x = bx + p.x * S, y = by + p.y * S, ca = Math.cos(p.a), sa = Math.sin(p.a);
+        const q = AA.map(a => [x + S * (a[0] * ca - a[1] * sa), y + S * (a[0] * sa + a[1] * ca), a[2], a[3]]);
+        AB.forEach(b => seglin(c, q[b[0]][0], q[b[0]][1], q[b[1]][0], q[b[1]][1], 'rgba(200,210,225,.8)', 0.07 * S));
+        q.forEach(a => disc(c, a[0], a[1], a[3] * S, a[2] === 'O' ? '#e0483a' : a[2] === 'C' ? '#8a8d94' : '#f4f6fa', 'rgba(0,0,0,.35)'));
+      }
+      c.restore();
+      if (t < 0.01) rho = []; if (rho.length < 400 && (rho.length === 0 || t - rho[rho.length - 1][0] > 0.04)) rho.push([t, r]);
+      // density trace
+      const gx = W * 0.62, gw = W * 0.34, gy = H * 0.5, gh = H * 0.36, lo = 0.6 * cur.sim, hi = Math.max(cur.exp, cur.sim) * 1.12;
+      const Y = v => gy + gh - (v - lo) / (hi - lo) * gh, X = u => gx + u / T_END * gw;
+      seglin(c, gx, gy, gx, gy + gh, '#6b7a90', 1); seglin(c, gx, gy + gh, gx + gw, gy + gh, '#6b7a90', 1);
+      seglin(c, gx, Y(cur.exp), gx + gw, Y(cur.exp), '#dfe7f3', 1.3, [5, 4]); txt(c, 'experiment', gx + gw, Y(cur.exp) - 5, { size: 11, col: '#dfe7f3', align: 'right' });
+      c.beginPath(); rho.forEach((q, i) => { const x = X(Math.min(q[0], T_END)), y = Y(q[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = C.chi; c.lineWidth = 2.5; c.stroke();
+      txt(c, 'density (g/cm³) over the NPT run', gx, gy - 8, { size: 11, col: '#aebbd0' });
+      const cm = cur.model.startsWith('chi0') ? chiLabel : 'UMA-S-1.2.1';
+      rd.innerHTML = cur.name + '<br><b>' + r.toFixed(3) + '</b> g/cm³<br><span style="font-size:.8rem;color:#aebbd0">' + (t > T_END * 0.9 ? cm + ' ' + cur.sim.toFixed(3) + ' vs experiment ' + cur.exp.toFixed(3) + ' (' + (100 * (cur.sim / cur.exp - 1)).toFixed(1).replace(/^(\d)/, '+$1') + ' %)' : 'equilibrating&hellip;') + '</span>';
+      rd.style.top = '10px'; rd.style.right = '16px';
+    }
+    api = animate(cv, draw); setup();
+    $('#sim-replay').addEventListener('click', setup);
+    reveal(cv, setup, 0.4);
+  }).catch(e => console.warn('density sim', e));
+
+  // ------------------------------------------------------------ pseudo-solvation animation
+  (function solv() {
+    const cv = $('#solv-cv'); let api;
+    const waters = [...Array(6)].map((_, i) => ({ x: [.12, .34, .58, .8, .22, .68][i], y: [.18, .3, .16, .32, .5, .52][i], ph: i * 1.7 }));
+    function tile(c, x0, y0, w, h, t, o) {
+      c.save(); c.globalAlpha = o.al;
+      c.fillStyle = '#fff'; c.strokeStyle = o.hl ? C.chi : '#cfcbc0'; c.lineWidth = o.hl ? 3 : 1.5; c.beginPath(); c.roundRect(x0, y0, w, h, 10); c.fill(); c.stroke();
+      c.beginPath(); c.roundRect(x0, y0, w, h, 10); c.clip();
+      if (o.water) { c.fillStyle = 'rgba(110,160,235,.13)'; c.fillRect(x0, y0, w, h * 0.78); }
+      const ys = y0 + h * 0.8, n = 6, dx = w / n;
+      for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) disc(c, x0 + dx * (i + 0.5 + (r ? 0.5 : 0)) - (r ? 0 : 0), ys + r * 15 - 0, 9, r ? '#c9c5b9' : '#b8b4a8');
+      if (o.water) waters.forEach(m => {
+        const x = x0 + w * m.x + 4 * Math.sin(t * 1.3 + m.ph), y = y0 + h * m.y + 4 * Math.cos(t * 1.1 + m.ph), a = t * 0.6 + m.ph;
+        [-1, 1].forEach(sg => { seglin(c, x, y, x + 12 * Math.cos(a + sg * 0.9), y + 12 * Math.sin(a + sg * 0.9), '#aaa', 1.5); disc(c, x + 12 * Math.cos(a + sg * 0.9), y + 12 * Math.sin(a + sg * 0.9), 3.6, '#f6f6f4'); });
+        disc(c, x, y, 6.5, '#e0483a');
+      });
+      if (o.oh) { const x = x0 + w * 0.5, y = ys - 24 + 2 * Math.sin(t * 2); seglin(c, x, ys - 6, x, y, '#8a8880', 2.5); disc(c, x, y, 7.5, '#e0483a'); seglin(c, x, y, x + 8, y - 11, '#aaa', 1.5); disc(c, x + 9, y - 12, 4, '#f6f6f4'); }
+      c.restore();
+    }
+    function draw(c, W, H, t) {
+      const loop = $('#solv-auto').checked, ct = loop ? t % 9 : Math.min(t, 8), st = ct < 2.6 ? 0 : ct < 5.2 ? 1 : 2;
+      const tw = Math.min(W * 0.18, 190), th = tw * 0.82, gap = W * 0.055, total = 4 * tw + 2 * gap + W * 0.04, x0 = (W - total) / 2, y0 = H * 0.26;
+      const xs = [x0, x0 + tw + gap * 0.7, x0 + 2 * tw + gap * 0.7 + gap * 1.6, x0 + 3 * tw + gap * 2.3 + gap * 1.6];
+      const lit = [st === 0 || st === 2, st === 0 || st === 2, st === 1 || st === 2, st === 1 || st === 2], defs = [{ water: 1, oh: 1 }, { water: 1 }, { oh: 1 }, {}];
+      const lbls = ['slab + OH + water', 'slab + water', 'slab + OH', 'slab'];
+      defs.forEach((d, i) => { tile(c, xs[i], y0, tw, th, t, Object.assign({ al: lit[i] ? 1 : 0.3, hl: lit[i] && st < 2 }, d)); txt(c, lbls[i], xs[i] + tw / 2, y0 + th + 18, { align: 'center', size: 12, col: INK_(lit[i]) }); });
+      const op = (x, s, a) => txt(c, s, x, y0 + th / 2 + 8, { align: 'center', size: 26, bold: 1, col: a ? '#14130f' : '#bbb' });
+      op((xs[0] + tw + xs[1]) / 2, '−', lit[0]); op((xs[2] + tw + xs[3]) / 2, '−', lit[2]); op((xs[1] + tw + xs[2]) / 2, '−', st === 2);
+      const br = (xa, xb, label, on, col) => { c.globalAlpha = on ? 1 : 0.35; seglin(c, xa, y0 - 12, xb, y0 - 12, col, 2.5); seglin(c, xa, y0 - 12, xa, y0 - 4, col, 2.5); seglin(c, xb, y0 - 12, xb, y0 - 4, col, 2.5); txt(c, label, (xa + xb) / 2, y0 - 20, { align: 'center', size: 13, bold: 1, col }); c.globalAlpha = 1; };
+      br(xs[0], xs[1] + tw, 'adsorption in solvent', lit[0], '#3a64d8'); br(xs[2], xs[3] + tw, 'adsorption in vacuum', lit[2], '#7a7870');
+      const p = st === 2 ? 0.55 + 0.45 * Math.sin(t * 4) ** 2 : 0.25;
+      c.globalAlpha = p > 0.3 ? 1 : 0.4; txt(c, '= pseudo-solvation energy: what the water does', W / 2, y0 + th + 48, { align: 'center', size: 17, bold: 1, col: C.chiDeep }); c.globalAlpha = 1;
+      txt(c, ['① the adsorption energy in water', '② the adsorption energy without water', '③ the difference between the two'][st], W / 2, H * 0.08, { align: 'center', size: 15, col: '#52514e' });
+    }
+    const INK_ = on => on ? '#52514e' : '#aaa';
+    api = animate(cv, draw);
+    $('#solv-play').addEventListener('click', () => api.restart()); reveal(cv, () => api.restart(), 0.45);
+    // OC25 bars (animated)
+    const cats = ['Pseudo-solvation', 'Adsorption in solvent', 'Adsorption in vacuum'];
+    const M = [
+      { n: chiLabel, v: [51, 65, 51], c: C.chi, p: '' }, { n: 'eSEN-md-d', v: [54, 70, 65], c: C.esen, p: '.' }, { n: 'UMA-S-1.2.1', v: [56, 116, 104], c: C.umaS, p: '-' },
+      { n: 'UMA-S-1.1 (OC25 ft)', v: [53, 147, 136], c: C.umaOld, p: '/' }, { n: 'UMA-S-1.1 (OC20 head)', v: [520, 407, 169], c: C.umaOld, p: 'x' }];
+    const ys = M.map(m => [m.v[2], m.v[0], m.v[1]]);
+    const T = M.map((m, i) => ({ type: 'bar', name: m.n, x: cats, y: ys[i].map(() => 0), text: ys[i].map(String), textposition: 'outside', cliponaxis: false,
+      marker: { color: m.c, opacity: m.p ? .55 : .9, line: { color: m.c, width: 2 }, pattern: m.p ? { shape: m.p, fgcolor: m.c, size: 6, solidity: .35 } : undefined }, hovertemplate: '<b>' + m.n + '</b><br>%{x}: %{text} meV<extra></extra>' }));
+    Plotly.react('oc25-plot', T, baseLayout({ barmode: 'group', bargap: .18, yaxis: axis('MAE (meV)', { range: [0, 600] }), xaxis: axis(''), legend: { orientation: 'h', y: -0.15 }, margin: { l: 60, r: 10, t: 10, b: 70 },
+      shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: -0.5, x1: 0.5, y0: 0, y1: 1, fillcolor: '#f3ede1', opacity: .7, line: { width: 0 }, layer: 'below' }] }), CFG);
+    reveal($('#oc25-plot'), () => growBars('oc25-plot', ys), 0.4);
+  })();
+
+  // ------------------------------------------------------------ reaction barriers
+  loadJSON('./data/barriers.json').then(function (D) {
+    const cv = $('#rx-cv'); let cur = D.find(r => r.id === 'pd100__ct_d025'), api;
+    let maxE = 1;
+    function readout() {
+      maxE = Math.max(cur.dft, cur.chi0, cur.uma) * 1.3;
+      const eC = (cur.chi0 - cur.dft) * 1000, eU = (cur.uma - cur.dft) * 1000, f = v => (v >= 0 ? '+' : '') + v.toFixed(0) + ' meV';
+      $('#rx-read').innerHTML = '<span>DFT <b style="color:#14130f">' + cur.dft.toFixed(2) + ' eV</b></span><span>' + chiLabel + ' <b>' + cur.chi0.toFixed(2) + ' eV</b> (' + f(eC) + ')</span><span>UMA-S-1.2.1 <b style="color:' + C.uma + '">' + cur.uma.toFixed(2) + ' eV</b> (' + f(eU) + ')</span>';
+    }
+    const waters = [...Array(5)].map((_, i) => ({ x: [.1, .27, .73, .9, .5][i], y: [.12, .3, .26, .1, .08][i], ph: i * 2.1 }));
+    function draw(c, W, H, t) {
+      const u = (t % 7) / 7, s = ease(cl(u / .6)) * (u < .82 ? 1 : 1 - ease(cl((u - .86) / .14))), sc = H * 0.5, sy = sc * 0.82;
+      // scene
+      c.fillStyle = 'rgba(110,160,235,.1)'; c.fillRect(0, 0, W, sy - 4);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) disc(c, W * (0.04 + (i + (r ? .5 : 0)) * 0.07), sy + 12 + r * 15, 10, r ? '#c9c5b9' : '#b8b4a8');
+      waters.forEach(m => { const x = W * m.x + 5 * Math.sin(t * 1.3 + m.ph), y = sc * m.y * 2.1 + 5 * Math.cos(t * 1.1 + m.ph), a = t * 0.5 + m.ph; [-1, 1].forEach(sg => { seglin(c, x, y, x + 13 * Math.cos(a + sg * 0.9), y + 13 * Math.sin(a + sg * 0.9), '#aaa', 1.5); disc(c, x + 13 * Math.cos(a + sg * 0.9), y + 13 * Math.sin(a + sg * 0.9), 4, '#f6f6f4'); }); disc(c, x, y, 7, '#e0483a'); });
+      const hs = ease(cl((s - .2) / .7)), cxm = W * 0.42, yc = sy - 22;
+      const C1 = [cxm - 18, yc], C2 = [cxm + 18, yc], O1 = [cxm - 18, yc - 24];
+      const O2 = [lerp(cxm + 18, cxm + 92, hs), lerp(yc - 24, sy - 12, hs) - Math.sin(hs * Math.PI) * 24];
+      [C1, C2].forEach(q => seglin(c, q[0], sy + 4, q[0], q[1], '#8a8880', 2.2));
+      seglin(c, C1[0], C1[1], C2[0], C2[1], '#6a6862', 2.8); seglin(c, C1[0], C1[1], O1[0], O1[1], '#6a6862', 2.8);
+      seglin(c, C2[0], C2[1], cxm + 30, yc - 15, '#aaa', 1.5); disc(c, cxm + 30, yc - 15, 4, '#f6f6f4');
+      c.globalAlpha = 1 - hs * 0.9; seglin(c, C2[0], C2[1], O2[0], O2[1], '#6a6862', 2.8); c.globalAlpha = 1;
+      disc(c, C1[0], C1[1], 8.5, '#6a6862'); disc(c, C2[0], C2[1], 8.5, '#6a6862'); disc(c, O1[0], O1[1], 8, '#e0483a'); disc(c, O2[0], O2[1], 8, '#e0483a');
+      txt(c, hs > .9 ? '*CHCO + *O' : hs > .1 ? 'C–O bond breaking…' : '*COCHO', cxm + 20, sy - 62, { align: 'center', size: 13, bold: 1, col: '#14130f' });
+      // profile
+      const px0 = W * 0.08, px1 = W * 0.86, py0 = H - 18, py1 = sc + 18, prof = (Ea, x) => Ea * Math.exp(-Math.pow((x - 0.45) / 0.2, 2));
+      seglin(c, px0, py0, px1, py0, '#8a8880', 1.4); seglin(c, px0, py0, px0, py1, '#8a8880', 1.4); txt(c, 'E', px0 - 8, py1 + 8, { align: 'right', size: 11 }); txt(c, 'reaction coordinate', px1, py0 + 14, { align: 'right', size: 11 });
+      const curve = (Ea, col, w, dash) => { c.beginPath(); for (let i = 0; i <= 80; i++) { const x = i / 80, X = lerp(px0, px1, x), Y = py0 - prof(Ea, x) / maxE * (py0 - py1); i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
+      curve(cur.uma, C.uma, 2, [6, 4]); curve(cur.chi0, C.chi, 2.8); curve(cur.dft, '#14130f', 2.2);
+      const ball = x => [lerp(px0, px1, x), py0 - prof(cur.dft, x) / maxE * (py0 - py1)], b = ball(0.45 * Math.min(1, s * 1.0) * (s <= 0 ? 0 : 1) + (s > 0 ? 0.0 : 0) + (s >= 1 ? 0 : 0));
+      const bx = lerp(0.05, 0.9, ease(cl(u / .6))) * (u < .82 ? 1 : 1), bp = ball(u < .82 ? lerp(0.0, 0.9, ease(cl(u / .6))) : 0.9 - 0.9 * ease(cl((u - .86) / .14)));
+      disc(c, bp[0], bp[1], 6.5, C.chi, '#fff');
+      const lb = [['DFT', cur.dft, '#14130f'], [chiLabel, cur.chi0, C.chiDeep], ['UMA', cur.uma, C.uma]].map(([n, E, col]) => ({ n, E, col, Y: py0 - E / maxE * (py0 - py1) })).sort((p, q) => p.Y - q.Y);
+      let last = -1e9; lb.forEach(o => { o.ly = Math.max(o.Y, last + 15); last = o.ly; });
+      lb.forEach((o, i) => { const ly = o.ly; seglin(c, lerp(px0, px1, 0.45) + 14, o.Y, px1 - 92, o.Y, o.col, 1, [2, 3]); txt(c, o.n + ' ' + o.E.toFixed(2) + ' eV', px1 + 6, ly + 4, { size: 12, col: o.col, align: 'right', bold: 1 }); });
+    }
+    api = animate(cv, draw); readout();
+    $('#rx-replay').addEventListener('click', () => api.restart());
+    // box plot over all 24
+    const eC = D.map(r => Math.abs(r.chi0 - r.dft) * 1000), eU = D.map(r => Math.abs(r.uma - r.dft) * 1000), tx = D.map(r => r.surface + ' ' + r.rxn.replace('->', '→'));
+    const wins = D.filter((r, i) => eC[i] < eU[i]).length, mC = mae(eC), mU = mae(eU);
+    $('#bar-read').innerHTML = '<span>MAE ' + chiLabel + ': <b>' + mC.toFixed(1) + ' meV</b></span><span>UMA-S-1.2.1: <b style="color:' + C.uma + '">' + mU.toFixed(1) + ' meV</b></span><span>' + chiLabel + ' closer on <b>' + wins + ' / ' + D.length + '</b> paths</span>';
+    const box = (y, name, col, fill, x) => ({ type: 'box', y, name, text: tx, boxpoints: 'all', jitter: 0.5, pointpos: 0, boxmean: true, fillcolor: fill, line: { color: col, width: 2 }, marker: { color: col, size: 7, opacity: .75, line: { color: '#fff', width: 1 } },
+      hovertemplate: '<b>%{text}</b><br>|error| %{y:.0f} meV<extra>' + name + '</extra>' });
+    reveal($('#bar-box'), () => Plotly.react('bar-box', [box(eC, chiLabel, C.chiDeep, C.chi + '55'), box(eU, 'UMA-S-1.2.1', C.uma, C.umaS + '40')],
+      baseLayout({ yaxis: axis('|forward-barrier error| vs DFT (meV)', { rangemode: 'tozero' }), xaxis: { tickfont: { size: 14 } }, showlegend: false, margin: { l: 70, r: 10, t: 30, b: 40 } }), CFG), 0.3);
+  }).catch(e => fail('bar-box', e));
+})();

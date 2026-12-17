@@ -1,169 +1,281 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="description"
-        content="Chi0">
-  <meta name="keywords" content="graph-free, force field, machine learning, pre-training, scaling laws">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>Chi0</title>
+  <meta name="description" content="χ₀: a graph-free transformer interatomic potential. Interactive results on speed, accuracy, a billion-atom water droplet, liquid densities, catalysis and materials.">
+  <meta name="keywords" content="graph-free, force field, machine learning interatomic potential, transformer, scaling laws, molecular dynamics">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>χ₀</title>
 
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-
-    gtag('js', new Date());
-
-    gtag('config', 'G-PYVRSFMDRL');
-  </script> -->
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans:400,600,700|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <!--<link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">-->
-  <!--<link rel="stylesheet" href="./static/css/fontawesome.all.min.css">-->
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/site.css">
   <link rel="icon" href="./static/images/favicon.svg">
-  
-  <style>
-    body {
-      font-size: 1.15rem; /* Increase base font size by 20% */
-    }
-    .highlight-box {
-      background: #f8f9fa;
-      border: 1px solid #e9ecef;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      padding: 20px;
-      margin: 10px 0;
-    }
-    .hero {
-      padding: 0 !important;
-    }
-    .hero-body {
-      padding: 1rem 1.5rem !important;
-    }
-    .link-block button {
-      margin-top: 5px;
-      margin-bottom: 5px;
-    }
-  </style>
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <!-- <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>-->
-  <script src="./static/js/index.js"></script>
-  <script src="./static/js/ngl.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+html.locked { overflow: hidden; }
+html.locked body > *:not(#gate) { visibility: hidden !important; }
+#gate { position: fixed; inset: 0; z-index: 9999; background: #faf9f6; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans', sans-serif; }
+#gate form { text-align: center; }
+#gate h1 { font-family: 'Castoro', Georgia, serif; font-style: italic; font-size: 3.4rem; color: #f58231; margin: 0 0 1rem; }
+#gate input { border: 1px solid #cfcbc0; border-radius: 8px; padding: .55rem .8rem; font-size: 1rem; width: 220px; }
+#gate button { margin-left: .4rem; border: 0; border-radius: 8px; background: #14130f; color: #fff; padding: .6rem 1rem; font-size: 1rem; cursor: pointer; }
+#gate p { color: #b00; height: 1.2rem; margin: .6rem 0 0; font-size: .9rem; }
+</style>
+<script>
+(function () {
+  var HASH = "fd98f4b5b079a4e989d918ee9c48e3c91fd6532061cfdc3e06d0f2d108a54957";
+  if (sessionStorage.getItem('chi0-ok') === HASH) return;
+  document.documentElement.classList.add('locked');
+  async function sha(s) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+  document.addEventListener('DOMContentLoaded', function () {
+    var g = document.createElement('div'); g.id = 'gate';
+    g.innerHTML = '<form><h1>χ<sub style="font-size:.45em">0</sub></h1><input type="password" id="gpw" placeholder="Password" autofocus><button>Enter</button><p id="gerr"></p></form>';
+    document.body.appendChild(g);
+    g.querySelector('form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (await sha(g.querySelector('input').value) === HASH) {
+        sessionStorage.setItem('chi0-ok', HASH); document.documentElement.classList.remove('locked'); g.remove(); window.dispatchEvent(new Event('resize'));
+      } else { g.querySelector('#gerr').textContent = 'Incorrect password'; }
+    });
+  });
+})();
+</script>
 </head>
 <body>
 
-<section class="hero" style="padding-top: 0.1rem; padding-bottom: 0rem;">
-  <div class="hero-body">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">Chi0</h1>
-          <!-- <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              <a href="https://tkreiman.github.io">Tobias Kreiman</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://yutongbai.com/">Yutong Bai</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://www.linkedin.com/in/fadi-atieh/">Fadi Atieh</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://elizabethweaver.me/index.html">Elizabeth Weaver</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://people.eecs.berkeley.edu/~ericqu/">Eric Qu</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://a1k12.github.io/">Aditi S. Krishnapriyan</a><sup>1</sup></span>
-          </div> -->
+<nav class="topnav">
+  <a href="https://tkreiman.github.io">&#8962; Home</a>
+  <a href="#pareto">Pareto</a>
+  <a href="#omol">OMol25</a>
+  <a href="#scaling">Speed &amp; memory</a>
+  <a href="#water">1B-atom water</a>
+  <a href="#density">Densities</a>
+  <a href="#solv">Solvation</a>
+  <a href="#barrier">Barriers</a>
+  <a href="#matcalc">Materials</a>
+  <a href="#how">How</a>
+</nav>
 
-          <div class="is-size-5 publication-authors">
-            <span class="author-block"><sup>1</sup>UC Berkeley</span>
-          </div>
+<header class="hero-chi">
+  <h1><span class="chi">χ</span><sub style="font-size:.45em">0</sub></h1>
+  <div class="authors">Authors</div>
+  <div class="affil">UC Berkeley &middot; NVIDIA</div>
 
-          <!-- <div class="column has-text-centered">
-            <div class="publication-links">
-              
-              <span class="link-block">
-                <a href="https://arxiv.org/abs/2510.02259"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fas fa-file-pdf"></i>
-                  </span>
-                  <span>Paper</span>
-                </a>
-              </span> -->
+  <p class="lede">
+    χ<sub>0</sub> is a machine learning interatomic potential with no graph: atoms go straight into a
+    transformer, which learns for itself how local or long-ranged each interaction should be, and returns
+    energies, forces and stresses. It is trained on a broad mixture of molecules, materials and surfaces, and its
+    kernels run in bf16 on tensor cores while keeping fp32 accuracy. This page lets you explore the results
+    yourself: plots are interactive (hover, zoom, click legends, switch views), and the animations play as you scroll to them.
+  </p>
 
-              <!-- <span class="link-block">
-                <a href=""
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="ai ai-arxiv"></i>
-                  </span>
-                  <span>arXiv</span>
-                </a>
-              </span> -->
-              <!-- Video Link.
-              <span class="link-block">
-                <a href="https://www.youtube.com/watch?v=MrKrnHhk8IA"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fab fa-youtube"></i>
-                  </span>
-                  <span>Video</span>
-                </a>
-              </span> -->
-              <!-- Code Link. -->
-<!--                
-              <span class="link-block">
-                <a href="https://github.com/ASK-Berkeley/graph-free-transformer"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fab fa-github"></i>
-                  </span>
-                  <span>Code</span>
-                  </a>
-              </span>
-              
-              <span class="link-block">
-                <button id="bibtex-btn" class="external-link button is-normal is-rounded is-dark" onclick="copyBibtex()">
-                  <span class="icon">
-                      <i class="fas fa-copy"></i>
-                  </span>
-                  <span>BibTeX</span>
-                </button>
-              </span> -->
-              <!-- Dataset Link. -->
-              <!-- <span class="link-block">
-                <a href="https://github.com/google/nerfies/releases/tag/0.1"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="far fa-images"></i>
-                  </span>
-                  <span>Data</span>
-                  </a> -->
-            </div>
+  <div class="stats">
+    <div class="stat"><b>2&times;</b><span>lower error at the same speed</span></div>
+    <div class="stat"><b>5&ndash;10&times;</b><span>faster at the same accuracy</span></div>
+    <div class="stat"><b>1 billion</b><span>atoms of water simulated</span></div>
+    <div class="stat"><b>50&times;</b><span>higher training MFU on a B300</span></div>
+  </div>
+</header>
 
-          </div>
-        </div>
-      </div>
+
+<!-- ============ PARETO ============ -->
+<section class="sec" id="pareto"><div class="wrap">
+  <div class="kicker">Speed &amp; accuracy</div>
+  <h2>The speed&ndash;accuracy Pareto frontier</h2>
+  <p class="desc">Error on the OMol25 validation set against MD speed on a 1,000-atom system on one NVIDIA B300. Models toward the lower right are both faster and more accurate.</p>
+  <div class="controls">
+    <div class="cg"><span class="cl">Error</span>
+      <div class="seg" id="par-metric"><button data-v="E" class="on">Energy</button><button data-v="F">Forces</button></div></div>
+    <div class="cg"><span class="cl">Speed axis</span>
+      <div class="seg" id="par-x"><button data-v="log">log</button><button data-v="linear" class="on">linear</button></div></div>
+    <div class="cg"><span class="cl">Error axis</span>
+      <div class="seg" id="par-y"><button data-v="log" class="on">log</button><button data-v="linear">linear</button></div></div>
+  </div>
+  <div class="card"><div id="pareto-plot" class="plot" style="height:520px"></div></div>
+</div></section>
+
+
+<!-- ============ OMOL ============ -->
+<section class="sec alt" id="omol"><div class="wrap">
+  <div class="kicker">Molecules</div>
+  <h2>The OMol25 leaderboard</h2>
+  <p class="desc">χ<sub>0</sub> has the lowest errors on average across all tasks, with significantly lower errors on the charge and spin evaluations.</p>
+  <div class="card summary-card" id="omol-avg"></div>
+  <div class="tgrid" id="omol-grid"></div>
+</div></section>
+
+<!-- ============ SCALING ============ -->
+<section class="sec alt" id="scaling"><div class="wrap">
+  <div class="kicker">Efficiency</div>
+  <h2>Speed and memory as a function of system size</h2>
+  <p class="desc">Energy and conservative forces on one B300 for a Cu crystal and a water droplet, from tens of atoms to tens of millions. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
+  <div class="card mfucard tcard" id="mfu">
+    <div class="mfu-l"><h4>Training efficiency on a B300</h4>
+      <div class="sb">Model FLOPs utilization (MFU): the share of the GPU&rsquo;s peak throughput that goes into useful model compute.</div>
+      <div class="mfu-bars"></div></div>
+    <div class="mfu-r"><b>50&times;</b><span>higher training MFU than UMA-S-1.2.1</span></div>
+  </div>
+  <div class="controls">
+    <div class="cg"><span class="cl">System</span>
+      <div class="seg" id="sp-sys"><button data-v="cu" class="on">Cu crystal (periodic)</button><button data-v="water">Water droplet</button></div></div>
+    <div class="cg"><span class="cl">Speed metric</span>
+      <div class="seg" id="sp-metric"><button data-v="ns" class="on">ns / day</button><button data-v="ms">ms / step</button><button data-v="us">µs / atom-step</button></div></div>
+    <div class="cg" id="dt-group"><span class="cl">MD timestep</span>
+      <input id="sp-dt" type="number" min="0.1" max="10" step="0.1" value="1" style="width:60px;border:1px solid var(--line);border-radius:6px;padding:.2rem .4rem"> <span>fs</span></div>
+    <div class="cg"><span class="cl">Memory unit</span>
+      <div class="seg" id="sp-mem"><button data-v="gb" class="on">GB</button><button data-v="perAtom">MB / 1k atoms</button></div></div>
+    <div class="cg"><button class="btn" id="sp-core">Key models</button><button class="btn" id="sp-all">Show all</button><button class="btn" id="sp-chi">χ₀ only</button></div>
+  </div>
+  <div class="card"><div id="speed-plot" class="plot" style="height:760px"></div></div>
+</div></section>
+
+
+<!-- ============ WATER ============ -->
+<section class="sec" id="water"><div class="wrap">
+  <div class="kicker">Scale</div>
+  <h2>A billion-atom water droplet</h2>
+  <p class="desc">We simulate 1B atoms of water with χ<sub>0</sub> (about 267&nbsp;nm across). While large-scale simulations demonstrate that a model can run at scale, agreement with experiment tests whether it produces physically meaningful results. This indicates preliminary evidence that \modelname can predict realistic water structure at system sizes several orders of magnitude beyond those seen during training.</p>
+  <div class="card beige">
+    <div class="controls" style="margin-top:0">
+      <div class="cg"><span class="cl">Zoom</span>
+        <div class="seg" id="drop-zoom"><button data-v="0" class="on">Whole droplet · 267 nm</button><button data-v="1">Surface · 6 nm</button><button data-v="2">Molecules · 1.6 nm</button></div></div>
+      <div class="cg"><label class="chk"><input type="checkbox" id="drop-spin" checked> auto-rotate</label></div>
+    </div>
+    <div class="dropwrap">
+      <canvas id="drop"></canvas>
+      <div class="dropcap" id="drop-cap"></div>
+      <div class="dropbar" id="drop-bar"></div>
     </div>
   </div>
-</section>
+  <div class="grid2">
+    <div class="card"><div id="peak-pos" class="plot" style="height:360px"></div></div>
+    <div class="card"><div id="peak-hgt" class="plot" style="height:360px"></div></div>
+  </div>
+</div></section>
 
-    
 
+<!-- ============ DENSITY ============ -->
+<section class="sec alt" id="density"><div class="wrap">
+  <div class="kicker">Condensed-phase accuracy</div>
+  <h2>Liquid and electrolyte densities</h2>
+  <p class="desc">χ<sub>0</sub> can accurately predict liquid and electrolyte densities. The small model runs 10x faster than UMA while being more accurate.</p>
+  <div class="card dark" id="sim-card">
+    <div class="controls" style="margin-top:0">
+      <div class="cg"><span class="cl lt">Example</span><b>acetic acid, χ₀ Teacher</b></div>
+      <div class="cg"><button class="btn" id="sim-replay">&#8635; Replay</button></div>
+    </div>
+    <div class="simwrap"><canvas id="sim"></canvas>
+      <div class="simread" id="sim-read"></div></div>
+  </div>
+  <div class="controls">
+    <div class="cg"><span class="cl">Set</span>
+      <div class="seg" id="den-set"><button data-v="liquids" class="on">Liquids (62)</button><button data-v="electrolytes">Electrolytes (16)</button></div></div>
+    <div class="cg"><span class="cl">View</span>
+      <div class="seg" id="den-view"><button data-v="parity" class="on">Parity</button><button data-v="err">% error</button></div></div>
+    <div class="cg"><label class="chk"><input type="checkbox" id="den-drift"> hide runs flagged as still drifting</label></div>
+  </div>
+  <div class="controls" id="den-models"></div>
+  <div class="grid2 wide-left">
+    <div class="card"><div id="den-plot" class="plot" style="height:520px"></div></div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:.3rem">Mean absolute error</div>
+      <table class="mini" id="den-table"></table>
+    </div>
+  </div>
+</div></section>
+
+
+<!-- ============ SOLVATION ============ -->
+<section class="sec" id="solv"><div class="wrap">
+  <div class="kicker">Catalysis</div>
+  <h2>Pseudo-solvation energy at metal&ndash;water interfaces</h2>
+  <p class="desc">The pseudo-solvation energy is the adsorption energy in solvent minus the adsorption energy in vacuum. χ<sub>0</sub> has 2&times; lower error than any prior conservative model (eSEN-md-d predicts a non-conservative force field and can't be used for dynamics).</p>
+  <div class="card beige">
+    <div class="controls" style="margin-top:0">
+      <div class="cg"><button class="btn" id="solv-play">&#8635; Replay</button></div>
+      <div class="cg"><label class="chk"><input type="checkbox" id="solv-auto" checked> loop</label></div>
+    </div>
+    <canvas id="solv-cv" class="cv" style="height:300px"></canvas>
+  </div>
+  <div class="card"><div id="oc25-plot" class="plot" style="height:400px"></div></div>
+</div></section>
+
+<!-- ============ BARRIER ============ -->
+<section class="sec alt" id="barrier"><div class="wrap">
+  <div class="kicker">Catalysis</div>
+  <h2>Reaction barriers with explicit water</h2>
+  <p class="desc">24 DFT reaction paths on a metal slab with explicit water, with both models evaluated on the same geometries. χ<sub>0</sub> achieves a mean barrier MAE of 34.1 meV, compared with 57.6 meV for UMA-S-1.2.1 (a 40.7% reduction, two-sided paired permutation test, p = 0.0065).</p>
+  <div class="grid2 wide-left">
+    <div class="card">
+      <div class="controls" style="margin-top:0">
+        <div class="cg"><span class="cl">Path</span><b>Pd(100): *COCHO → *CHCO + *O</b></div>
+        <div class="cg"><button class="btn" id="rx-replay">&#8635; Replay</button></div>
+      </div>
+      <canvas id="rx-cv" class="cv" style="height:420px"></canvas>
+      <div class="readout" id="rx-read"></div>
+    </div>
+    <div class="card"><div id="bar-box" class="plot" style="height:430px"></div>
+      <div class="readout" id="bar-read" style="padding:0 .6rem"></div></div>
+  </div>
+</div></section>
+
+<!-- ============ MATCALC ============ -->
+<section class="sec" id="matcalc"><div class="wrap">
+  <div class="kicker">Materials</div>
+  <h2>MatCalc-Bench: r2SCAN</h2>
+  <p class="desc">With only 5k steps of fine-tuning on the r2SCAN level of theory, χ<sub>0</sub> achieves the lowest errors on average across MatCalc-Bench.</p>
+  <div class="tgrid five" id="mat-grid"></div>
+</div></section>
+
+<!-- ============ HOW ============ -->
+<section class="sec alt" id="how"><div class="wrap">
+  <div class="kicker">How is this possible?</div>
+  <h2>Data, scaling laws and a graph-free architecture</h2>
+  <p class="desc">We systematically study the components of atomistic modeling. We establish empirical laws that dicate optimal hyperparameters for model training and establish the difficulty of different chemistries. We use a graph-free architecture that learns locality to efficiently leverage modern hardware. Put together, these insights lead to χ<sub>0</sub>, which pushes the accuracy-speed frontier.</p>
+  <div class="sweepgrid">
+    <div class="card"><div id="sweep-plot" class="plot" style="height:380px"></div></div>
+    <div class="sweeparrow"><span>Steps to Target<br>&amp; Data Diversity</span><svg viewBox="0 0 90 34" width="90" height="34"><path d="M4 26 Q40 -6 80 16" fill="none" stroke="#8a8984" stroke-width="4"/><path d="M84 18 L70 22 L72 8 Z" fill="#8a8984"/></svg></div>
+    <div class="card beige sampbox"><h4>Sampling (atoms seen)</h4><div id="samp-bars"></div></div>
+  </div>
+  <div class="controls"><button class="btn" id="sc-replay">&#8635; Replay</button></div>
+  <div class="grid2">
+    <div class="card"><div id="iso-plot" class="plot" style="height:400px"></div></div>
+    <div class="card"><div id="nopt-plot" class="plot" style="height:400px"></div></div>
+  </div>
+  <div class="controls">
+    <div class="cg"><span class="cl">Model</span>
+      <div class="seg" id="at-mode"><button data-v="att" class="on">χ₀ attention</button><button data-v="graph">Fixed-radius graph (6 Å)</button></div></div>
+    <div class="cg"><span class="cl">Heads</span>
+      <div class="seg" id="at-heads"><button data-v="long" class="on">Long-range</button><button data-v="local">Local</button></div></div>
+    <div class="cg"><span class="cl">Layer</span><input type="range" id="at-layer" min="1" max="20" value="9" style="width:200px"> <b id="at-layer-v">9</b></div>
+  </div>
+  <div class="grid2 wide-left">
+    <div class="card dark"><canvas id="at-cv" class="cv dk" style="height:420px"></canvas><div class="simread" id="at-read"></div></div>
+    <div class="card"><div id="cut-plot" class="plot" style="height:200px"></div><div id="att-plot" class="plot" style="height:230px"></div></div>
+  </div>
+</div></section>
+
+
+<footer class="ft">
+  <div class="refs">
+    <b>References</b>
+    <ol>
+      <li><b>OMol25</b> (molecules): Levine et al., <i>The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models</i>, <a href="https://arxiv.org/abs/2505.08762">arXiv:2505.08762</a>.</li>
+      <li><b>UMA</b> (baseline models): Wood et al., <i>UMA: A Family of Universal Models for Atoms</i>, <a href="https://arxiv.org/abs/2506.23971">arXiv:2506.23971</a>.</li>
+      <li><b>OC25</b> (solvation, barriers): Sahoo et al., <i>The Open Catalyst 2025 (OC25) Dataset and Models for Solid-Liquid Interfaces</i>, <a href="https://arxiv.org/abs/2509.17862">arXiv:2509.17862</a>.</li>
+      <li><b>MatCalc-Bench</b> (materials): <i>MatCalc: A Workflow Harness for Materials Property Calculation and Benchmarking</i>, <a href="https://arxiv.org/abs/2611.40407">arXiv:2611.40407</a>; r2SCAN reference data from MatPES, Kaplan et al., <a href="https://arxiv.org/abs/2503.04070">arXiv:2503.04070</a>.</li>
+      <li><b>Water structure</b> (1B-atom droplet): A. K. Soper, <i>ISRN Phys. Chem.</i> 2013, 279463 (CC BY 3.0).</li>
+      <li><b>Electrolytes</b>: Amin et al., <i>Distilling Large-Scale Machine Learning Interatomic Potentials to Predict Long-Timescale Electrolyte Transport Properties</i>, <a href="https://arxiv.org/abs/2610.39513">arXiv:2610.39513</a>.</li>
+      <li><b>Liquid densities</b>: Weber et al., <i>Efficient Long-Range Machine Learning Force Fields for Liquid and Materials Properties</i>, <a href="https://arxiv.org/abs/2505.06462">arXiv:2505.06462</a>.</li>
+    </ol>
+  </div>
+  <p>Tobias Kreiman &middot; <a href="https://tkreiman.github.io">tkreiman.github.io</a></p>
+</footer>
+
+<script src="./static/js/site.js"></script>
+<script src="./static/js/viz.js"></script>
+<script src="./static/js/viz2.js"></script>
+<script src="./static/js/viz3.js"></script>
 </body>
 </html>
-          
