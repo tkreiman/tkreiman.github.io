@@ -63,11 +63,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="affil">UC Berkeley &middot; NVIDIA</div>
 
   <p class="lede">
-    χ<sub>0</sub> is a machine learning interatomic potential with no graph: atoms go straight into a
-    transformer, which learns for itself how local or long-ranged each interaction should be, and returns
-    energies, forces and stresses. It is trained on a broad mixture of molecules, materials and surfaces, and its
-    kernels run in bf16 on tensor cores while keeping fp32 accuracy. This page lets you explore the results
-    yourself: plots are interactive (hover, zoom, click legends, switch views), and the animations play as you scroll to them.
+    We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations. As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems.
   </p>
 
   <div class="stats">
