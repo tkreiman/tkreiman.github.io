@@ -40,7 +40,7 @@ body { font-family: 'Noto Sans', sans-serif; color: var(--ink); font-size: 1.05r
 .sec { padding: 2.8rem 1.25rem 1rem; }
 .sec .wrap { max-width: 1180px; margin: 0 auto; }
 .sec h2 { font-size: 1.9rem; margin-bottom: .3rem; }
-.sec .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; color: var(--chi-deep); font-weight: 700; }
+.sec .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 1rem; color: var(--chi-deep); font-weight: 700; }
 .sec p.desc { max-width: 880px; color: var(--ink2); margin-bottom: 1rem; line-height: 1.55; }
 .sec.alt { background: var(--alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .sub { font-size: 1.15rem; margin: 1.6rem 0 .3rem; font-weight: 600; }
@@ -210,3 +210,5 @@ html:not([data-theme="light"]) .js-plotly-plot .plotly .modebar-btn path { fill:
 @media (max-width: 900px) { .sweeparrow { gap: .2rem; padding: .2rem 0; } .sweeparrow svg { width: 70px; height: 40px; margin: 1.1rem 0; } }
 
 .dropframe { position: absolute; left: 14px; top: 10px; color: #cfd8e6; font-size: .78rem; font-style: italic; letter-spacing: .03em; padding: .1rem .5rem; border: 1px solid #3a4a63; border-radius: 999px; background: rgba(11,15,22,.55); pointer-events: none; }
+
+.lede b, .lede strong { color: var(--chi); }

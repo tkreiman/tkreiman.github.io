@@ -49,12 +49,12 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <a href="https://tkreiman.github.io">&#8962; Home</a>
   <a href="#pareto">Pareto</a>
   <a href="#omol">OMol25</a>
-  <a href="#scaling">Speed &amp; memory</a>
   <a href="#water">1B-atom water</a>
   <a href="#density">Densities</a>
+  <a href="#matcalc">Materials</a>
   <a href="#solv">Solvation</a>
   <a href="#barrier">Barriers</a>
-  <a href="#matcalc">Materials</a>
+  <a href="#scaling">Speed &amp; memory</a>
   <a href="#how">How</a>
   <button class="theme-tg" id="themeBtn" type="button" aria-label="Toggle light/dark mode"></button>
 </nav>
@@ -96,8 +96,6 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="card"><div id="pareto-plot" class="plot" style="height:520px"></div></div>
 </div></section>
 
-
-<!-- ============ OMOL ============ -->
 <section class="sec alt" id="omol"><div class="wrap">
   <div class="kicker">Molecules</div>
   <h2>New State-of-the-Art on the OMol25 leaderboard</h2>
@@ -106,29 +104,6 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="tgrid" id="omol-grid"></div>
 </div></section>
 
-<!-- ============ SCALING ============ -->
-<section class="sec alt" id="scaling"><div class="wrap">
-  <div class="kicker">Efficiency</div>
-  <h2>Efficient use of Modern Hardware Leads to Speed and Memory Gains</h2>
-  <p class="desc">Energy and conservative forces on one B300 for a Cu crystal, from tens of atoms to tens of millions. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
-  <div class="card mfucard tcard" id="mfu">
-    <div class="mfu-l"><h4>Training efficiency on a B300</h4>
-      <div class="sb">Model FLOPs utilization (MFU): the share of the GPU&rsquo;s peak throughput that goes into useful model compute.</div>
-      <div class="mfu-bars"></div></div>
-    <div class="mfu-r"><b>50&times;</b><span>higher training MFU than UMA-S-1.2.1</span></div>
-  </div>
-  <div class="controls">
-    <div class="cg"><span class="cl">Speed metric</span>
-      <div class="seg" id="sp-metric"><button data-v="ns" class="on">ns / day</button><button data-v="ms">ms / step</button><button data-v="us">µs / atom-step</button></div></div>
-    <div class="cg" id="dt-group"><span class="cl">MD timestep</span>
-      <input id="sp-dt" type="number" min="0.1" max="10" step="0.1" value="1" style="width:60px;border:1px solid var(--line);border-radius:6px;padding:.2rem .4rem"> <span>fs</span></div>
-    <div class="cg"><button class="btn" id="sp-core">Key models</button><button class="btn" id="sp-all">Show all</button><button class="btn" id="sp-chi">χ₀ only</button></div>
-  </div>
-  <div class="card"><div id="speed-plot" class="plot" style="height:760px"></div></div>
-</div></section>
-
-
-<!-- ============ WATER ============ -->
 <section class="sec" id="water"><div class="wrap">
   <div class="kicker">Scale</div>
   <h2>Simulating 1B Atoms of Water</h2>
@@ -152,8 +127,6 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   </div>
 </div></section>
 
-
-<!-- ============ DENSITY ============ -->
 <section class="sec alt" id="density"><div class="wrap">
   <div class="kicker">Condensed-phase accuracy</div>
   <h2>10&times; Speedup for Predicting Experimental Liquid and Electrolyte Densities</h2>
@@ -183,9 +156,14 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   </div>
 </div></section>
 
+<section class="sec" id="matcalc"><div class="wrap">
+  <div class="kicker">Materials</div>
+  <h2>5k Steps of Fine-tuning on New Functional Gives State-of-the-Art on MatCalc-r2SCAN</h2>
+  <p class="desc">With only 5k steps of fine-tuning on the r2SCAN level of theory, χ<sub>0</sub> achieves the lowest errors on average across MatCalc-Bench.</p>
+  <div class="tgrid five" id="mat-grid"></div>
+</div></section>
 
-<!-- ============ SOLVATION ============ -->
-<section class="sec" id="solv"><div class="wrap">
+<section class="sec alt" id="solv"><div class="wrap">
   <div class="kicker">Catalysis</div>
   <h2>Estimating Pseudo-solvation Energies at Metal&ndash;Liquid Interfaces</h2>
   <p class="desc">The pseudo-solvation energy is the adsorption energy in solvent minus the adsorption energy in vacuum. χ<sub>0</sub> has 2&times; lower error than any prior conservative model (eSEN-md-d predicts a non-conservative force field and can't be used for dynamics).</p>
@@ -199,8 +177,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="card"><div id="oc25-plot" class="plot" style="height:400px"></div></div>
 </div></section>
 
-<!-- ============ BARRIER ============ -->
-<section class="sec alt" id="barrier"><div class="wrap">
+<section class="sec" id="barrier"><div class="wrap">
   <div class="kicker">Catalysis</div>
   <h2>Accurately Modeling Reaction Barriers with Explicit Water</h2>
   <p class="desc">24 DFT reaction paths on a metal slab with explicit water, with both models evaluated on the same geometries. χ<sub>0</sub> achieves a mean barrier MAE of 34.1 meV, compared with 57.6 meV for UMA-S-1.2.1 (a 40.7% reduction, two-sided paired permutation test, p = 0.0065).</p>
@@ -218,16 +195,27 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   </div>
 </div></section>
 
-<!-- ============ MATCALC ============ -->
-<section class="sec" id="matcalc"><div class="wrap">
-  <div class="kicker">Materials</div>
-  <h2>5k Steps of Fine-tuning on New Functional Gives State-of-the-Art on MatCalc-r2SCAN</h2>
-  <p class="desc">With only 5k steps of fine-tuning on the r2SCAN level of theory, χ<sub>0</sub> achieves the lowest errors on average across MatCalc-Bench.</p>
-  <div class="tgrid five" id="mat-grid"></div>
+<section class="sec alt" id="scaling"><div class="wrap">
+  <div class="kicker">Efficiency</div>
+  <h2>Efficient use of Modern Hardware Leads to Speed and Memory Gains</h2>
+  <div class="card mfucard tcard" id="mfu">
+    <div class="mfu-l"><h4>Training efficiency on a B300</h4>
+      <div class="sb">Model FLOPs utilization (MFU): the share of the GPU&rsquo;s peak throughput that goes into useful model compute.</div>
+      <div class="mfu-bars"></div></div>
+    <div class="mfu-r"><b>50&times;</b><span>higher training MFU than UMA-S-1.2.1</span></div>
+  </div>
+  <p class="desc">Speed and memory consumption on one B300 for a Cu crystal ranging from 10-10M atoms. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
+  <div class="controls">
+    <div class="cg"><span class="cl">Speed metric</span>
+      <div class="seg" id="sp-metric"><button data-v="ns" class="on">ns / day</button><button data-v="ms">ms / step</button><button data-v="us">µs / atom-step</button></div></div>
+    <div class="cg" id="dt-group"><span class="cl">MD timestep</span>
+      <input id="sp-dt" type="number" min="0.1" max="10" step="0.1" value="1" style="width:60px;border:1px solid var(--line);border-radius:6px;padding:.2rem .4rem"> <span>fs</span></div>
+    <div class="cg"><button class="btn" id="sp-core">Key models</button><button class="btn" id="sp-all">Show all</button><button class="btn" id="sp-chi">χ₀ only</button></div>
+  </div>
+  <div class="card"><div id="speed-plot" class="plot" style="height:760px"></div></div>
 </div></section>
 
-<!-- ============ HOW ============ -->
-<section class="sec alt" id="how"><div class="wrap">
+<section class="sec" id="how"><div class="wrap">
   <div class="kicker">How is this possible?</div>
   <h2>χ<sub>0</sub> is the Result of Systematically Scaling Data, Model Parameters, and Compute</h2>
   <p class="desc">We systematically study the components of atomistic modeling. We establish empirical laws that dicate optimal hyperparameters for model training and establish the difficulty of different chemistries. We use a graph-free architecture that learns locality to efficiently leverage modern hardware. Put together, these insights lead to χ<sub>0</sub>, which pushes the accuracy-speed frontier.</p>
@@ -253,6 +241,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
     <div class="card"><div id="cut-plot" class="plot" style="height:200px"></div><div id="att-plot" class="plot" style="height:230px"></div></div>
   </div>
 </div></section>
+
 
 
 <footer class="ft">

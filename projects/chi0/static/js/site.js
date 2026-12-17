@@ -89,11 +89,6 @@
         customdata: dpa.map(d => d.full), hovertemplate: '<b>%{customdata}</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
       others.forEach(o => T.push({ x: [nsday(o.ms)], y: [o[k]], mode: NARROW ? 'markers' : 'markers+text', name: o.full, text: ['  ' + o.full], textposition: 'middle right', textfont: { color: C.grayText },
         marker: { symbol: o.sym, size: 10, color: o.c, line: { color: C.bg, width: 1 } }, hovertemplate: '<b>' + o.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' }));
-      if (k === 'E') {   // Orb-v4: estimated, model not public (energy only)
-        [['Orb-v4*', 9, 33, 'bottom center'], ['Orb-v4 Large*', 6, 29, 'top left']].forEach(o => T.push({ x: [o[1]], y: [o[2]], mode: NARROW ? 'markers' : 'markers+text', name: o[0], text: [o[0]], textposition: o[3], textfont: { color: C.grayText },
-          marker: { symbol: 'pentagon', size: 11, color: '#c9a227', line: { color: C.bg, width: 1 } }, hovertemplate: '<b>' + o[0] + '</b><br>' + o[1] + ' ns/day<br>' + o[2] + ' meV<br>estimated, model not public<extra></extra>' }));
-        T.push({ x: [null], y: [null], mode: 'markers', name: '* estimated, model not public', marker: { size: 0, color: 'rgba(0,0,0,0)' }, hoverinfo: 'skip' });
-      }
       uma.forEach(u => {
         if (u.single) {   // UMA-M: single-GPU (fp32) point only
           T.push({ x: [nsday(u.ms32)], y: [u[k]], mode: NARROW ? 'markers' : 'markers+text', name: u.full, text: ['  ' + u.full], textposition: 'middle right', textfont: { color: u.c },
