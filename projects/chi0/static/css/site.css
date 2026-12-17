@@ -150,4 +150,4 @@ canvas.cv { width: 100%; display: block; border-radius: 8px; }
 
 .hero-chi .authors { color: var(--ink); font-size: 1.1rem; margin-top: .5rem; }
 
-.schem-tag { position: absolute; left: 16px; bottom: 10px; color: #aebbd0; font-size: .8rem; font-style: italic; pointer-events: none; }
+.schem-tag { position: absolute; left: 16px; bottom: 10px; color: #dfe7f3; font-size: .8rem; font-style: italic; pointer-events: none; }

@@ -63,7 +63,7 @@
       { full: 'MACE-OMol-L-0', E: 197.74, F: 10.94, ms: 51.88, sym: 'circle', c: '#9a9992' },
     ];
 
-    const metric = seg('par-metric', draw), xs = seg('par-x', draw), ys = seg('par-y', draw);
+    const metric = seg('par-metric', draw), xs = () => 'linear', ys = () => 'log';
     function draw() {
       const k = metric(), unit = k === 'E' ? 'meV' : 'meV/Å';
       const T = [];
