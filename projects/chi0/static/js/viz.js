@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { C, CFG, axis, baseLayout, seg, loadJSON, fail, $, $$, mae } = window.CHI;
+  const { C, DARK, CFG, axis, baseLayout, seg, loadJSON, fail, $, $$, mae } = window.CHI;
   const TAU = Math.PI * 2, chiLabel = 'χ₀';
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = x => { x = cl(x); return x * x * (3 - 2 * x); };
@@ -39,7 +39,7 @@
   const disc = (c, x, y, r, col, st) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); c.lineWidth = 1; c.strokeStyle = st || 'rgba(0,0,0,.4)'; c.stroke(); };
   const seglin = (c, x1, y1, x2, y2, col, w, dash) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col || '#8a8880'; c.lineWidth = w || 2; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
   const txt = (c, s, x, y, o) => { o = o || {}; c.font = (o.bold ? '600 ' : '') + (o.size || 11) + 'px Noto Sans, sans-serif'; c.fillStyle = o.col || INK; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic'; c.fillText(s, x, y); };
-  const EL = { C: '#6a6862', O: '#e0483a', H: '#f6f6f4', N: '#3a64d8', M: '#b8b4a8', S: '#e8c040', X: '#f58231' };
+  const EL = { C: '#6a6862', O: '#e0483a', H: DARK ? '#0a0a0b' : '#f6f6f4',  /* canvases are CSS-inverted in dark mode, so draw H near-black to show white */ N: '#3a64d8', M: '#b8b4a8', S: '#e8c040', X: '#f58231' };
   const rad = { C: 8, O: 8.5, H: 5, N: 8, M: 10, S: 9, X: 8 };
   // draw a list of 3D atoms [x,y,z,el] + bonds [i,j], projected, depth sorted
   function mol(c, atoms, bonds, cx, cy, s, k) {

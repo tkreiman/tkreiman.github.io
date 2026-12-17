@@ -1,6 +1,7 @@
 (function () {
   'use strict';
-  const { C, CFG, axis, baseLayout, loadJSON, fail, $, $$, mae } = window.CHI;
+  const { C, DARK, CFG, axis, baseLayout, loadJSON, fail, $, $$, mae } = window.CHI;
+  const HW = DARK ? '#0a0a0b' : '#f6f6f4';  // hydrogen: inverted by the dark-mode canvas filter
   const { fit, animate, reveal, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU } = window.__viz;
   const chiLabel = 'χ₀';
   const growBars = (id, ys, axisKey) => window.__viz.progressive(1000, f => {
@@ -115,10 +116,10 @@
       for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) disc(c, x0 + dx * (i + 0.5 + (r ? 0.5 : 0)) - (r ? 0 : 0), ys + r * 15 - 0, 9, r ? '#c9c5b9' : '#b8b4a8');
       if (o.water) waters.forEach(m => {
         const x = x0 + w * m.x + 4 * Math.sin(t * 1.3 + m.ph), y = y0 + h * m.y + 4 * Math.cos(t * 1.1 + m.ph), a = t * 0.6 + m.ph;
-        [-1, 1].forEach(sg => { seglin(c, x, y, x + 12 * Math.cos(a + sg * 0.9), y + 12 * Math.sin(a + sg * 0.9), '#aaa', 1.5); disc(c, x + 12 * Math.cos(a + sg * 0.9), y + 12 * Math.sin(a + sg * 0.9), 3.6, '#f6f6f4'); });
+        [-1, 1].forEach(sg => { seglin(c, x, y, x + 12 * Math.cos(a + sg * 0.9), y + 12 * Math.sin(a + sg * 0.9), '#aaa', 1.5); disc(c, x + 12 * Math.cos(a + sg * 0.9), y + 12 * Math.sin(a + sg * 0.9), 3.6, HW); });
         disc(c, x, y, 6.5, '#e0483a');
       });
-      if (o.oh) { const x = x0 + w * 0.5, y = ys - 24 + 2 * Math.sin(t * 2); seglin(c, x, ys - 6, x, y, '#8a8880', 2.5); disc(c, x, y, 7.5, '#e0483a'); seglin(c, x, y, x + 8, y - 11, '#aaa', 1.5); disc(c, x + 9, y - 12, 4, '#f6f6f4'); }
+      if (o.oh) { const x = x0 + w * 0.5, y = ys - 24 + 2 * Math.sin(t * 2); seglin(c, x, ys - 6, x, y, '#8a8880', 2.5); disc(c, x, y, 7.5, '#e0483a'); seglin(c, x, y, x + 8, y - 11, '#aaa', 1.5); disc(c, x + 9, y - 12, 4, HW); }
       c.restore();
     }
     function draw(c, W, H, t) {
@@ -167,13 +168,13 @@
       // scene
       c.fillStyle = 'rgba(110,160,235,.1)'; c.fillRect(0, 0, W, sy - 4);
       for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) disc(c, W * (0.04 + (i + (r ? .5 : 0)) * 0.07), sy + 12 + r * 15, 10, r ? '#c9c5b9' : '#b8b4a8');
-      waters.forEach(m => { const x = W * m.x + 5 * Math.sin(t * 1.3 + m.ph), y = sc * m.y * 2.1 + 5 * Math.cos(t * 1.1 + m.ph), a = t * 0.5 + m.ph; [-1, 1].forEach(sg => { seglin(c, x, y, x + 13 * Math.cos(a + sg * 0.9), y + 13 * Math.sin(a + sg * 0.9), '#aaa', 1.5); disc(c, x + 13 * Math.cos(a + sg * 0.9), y + 13 * Math.sin(a + sg * 0.9), 4, '#f6f6f4'); }); disc(c, x, y, 7, '#e0483a'); });
+      waters.forEach(m => { const x = W * m.x + 5 * Math.sin(t * 1.3 + m.ph), y = sc * m.y * 2.1 + 5 * Math.cos(t * 1.1 + m.ph), a = t * 0.5 + m.ph; [-1, 1].forEach(sg => { seglin(c, x, y, x + 13 * Math.cos(a + sg * 0.9), y + 13 * Math.sin(a + sg * 0.9), '#aaa', 1.5); disc(c, x + 13 * Math.cos(a + sg * 0.9), y + 13 * Math.sin(a + sg * 0.9), 4, HW); }); disc(c, x, y, 7, '#e0483a'); });
       const hs = ease(cl((s - .2) / .7)), cxm = W * 0.42, yc = sy - 22;
       const C1 = [cxm - 18, yc], C2 = [cxm + 18, yc], O1 = [cxm - 18, yc - 24];
       const O2 = [lerp(cxm + 18, cxm + 92, hs), lerp(yc - 24, sy - 12, hs) - Math.sin(hs * Math.PI) * 24];
       [C1, C2].forEach(q => seglin(c, q[0], sy + 4, q[0], q[1], '#8a8880', 2.2));
       seglin(c, C1[0], C1[1], C2[0], C2[1], '#6a6862', 2.8); seglin(c, C1[0], C1[1], O1[0], O1[1], '#6a6862', 2.8);
-      seglin(c, C2[0], C2[1], cxm + 30, yc - 15, '#aaa', 1.5); disc(c, cxm + 30, yc - 15, 4, '#f6f6f4');
+      seglin(c, C2[0], C2[1], cxm + 30, yc - 15, '#aaa', 1.5); disc(c, cxm + 30, yc - 15, 4, HW);
       c.globalAlpha = 1 - hs * 0.9; seglin(c, C2[0], C2[1], O2[0], O2[1], '#6a6862', 2.8); c.globalAlpha = 1;
       disc(c, C1[0], C1[1], 8.5, '#6a6862'); disc(c, C2[0], C2[1], 8.5, '#6a6862'); disc(c, O1[0], O1[1], 8, '#e0483a'); disc(c, O2[0], O2[1], 8, '#e0483a');
       txt(c, hs > .9 ? '*CHCO + *O' : hs > .1 ? 'C–O bond breaking…' : '*COCHO', cxm + 20, sy - 62, { align: 'center', size: 13, bold: 1, col: '#14130f' });
