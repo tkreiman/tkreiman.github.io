@@ -63,7 +63,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="affil">UC Berkeley &middot; NVIDIA</div>
 
   <p class="lede">
-    We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations. As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems.
+    We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. <b>With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations.</b> As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems.
   </p>
 
   <div class="stats">
@@ -78,7 +78,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ PARETO ============ -->
 <section class="sec" id="pareto"><div class="wrap">
   <div class="kicker">Speed &amp; accuracy</div>
-  <h2>The speed&ndash;accuracy Pareto frontier</h2>
+  <h2>Pushing the Speed&ndash;Accuracy Pareto frontier</h2>
   <p class="desc">Error on the OMol25 validation set against MD speed on a 1,000-atom system on one NVIDIA B300. Models toward the lower right are both faster and more accurate.</p>
   <div class="controls">
     <div class="cg"><span class="cl">Error</span>
@@ -95,7 +95,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ OMOL ============ -->
 <section class="sec alt" id="omol"><div class="wrap">
   <div class="kicker">Molecules</div>
-  <h2>The OMol25 leaderboard</h2>
+  <h2>New State-of-the-Art on the OMol25 leaderboard</h2>
   <p class="desc">χ<sub>0</sub> has the lowest errors on average across all tasks, with significantly lower errors on the charge and spin evaluations.</p>
   <div class="card summary-card" id="omol-avg"></div>
   <div class="tgrid" id="omol-grid"></div>
@@ -104,7 +104,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ SCALING ============ -->
 <section class="sec alt" id="scaling"><div class="wrap">
   <div class="kicker">Efficiency</div>
-  <h2>Speed and memory as a function of system size</h2>
+  <h2>Efficient use of Modern Hardware Leads to Speed and Memory Gains</h2>
   <p class="desc">Energy and conservative forces on one B300 for a Cu crystal and a water droplet, from tens of atoms to tens of millions. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
   <div class="card mfucard tcard" id="mfu">
     <div class="mfu-l"><h4>Training efficiency on a B300</h4>
@@ -130,8 +130,8 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ WATER ============ -->
 <section class="sec" id="water"><div class="wrap">
   <div class="kicker">Scale</div>
-  <h2>A billion-atom water droplet</h2>
-  <p class="desc">We simulate 1B atoms of water with χ<sub>0</sub> (about 267&nbsp;nm across). While large-scale simulations demonstrate that a model can run at scale, agreement with experiment tests whether it produces physically meaningful results. This indicates preliminary evidence that \modelname can predict realistic water structure at system sizes several orders of magnitude beyond those seen during training.</p>
+  <h2>Simulating 1B Atoms of Water</h2>
+  <p class="desc">We simulate 1B atoms of water with χ<sub>0</sub> (about 267&nbsp;nm across). While large-scale simulations demonstrate that a model can run at scale, agreement with experiment tests whether it produces physically meaningful results. This indicates preliminary evidence that χ<sub>0</sub> can predict realistic water structure at system sizes several orders of magnitude beyond those seen during training.</p>
   <div class="card beige">
     <div class="controls" style="margin-top:0">
       <div class="cg"><span class="cl">Zoom</span>
@@ -154,7 +154,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ DENSITY ============ -->
 <section class="sec alt" id="density"><div class="wrap">
   <div class="kicker">Condensed-phase accuracy</div>
-  <h2>Liquid and electrolyte densities</h2>
+  <h2>10&times; Speedup for Predicting Experimental Liquid and Electrolyte Densities</h2>
   <p class="desc">χ<sub>0</sub> can accurately predict liquid and electrolyte densities. The small model runs 10x faster than UMA while being more accurate.</p>
   <div class="card dark" id="sim-card">
     <div class="controls" style="margin-top:0">
@@ -162,7 +162,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
       <div class="cg"><button class="btn" id="sim-replay">&#8635; Replay</button></div>
     </div>
     <div class="simwrap"><canvas id="sim"></canvas>
-      <div class="simread" id="sim-read"></div></div>
+      <div class="simread" id="sim-read"></div><div class="schem-tag">*Schematic</div></div>
   </div>
   <div class="controls">
     <div class="cg"><span class="cl">Set</span>
@@ -185,7 +185,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ SOLVATION ============ -->
 <section class="sec" id="solv"><div class="wrap">
   <div class="kicker">Catalysis</div>
-  <h2>Pseudo-solvation energy at metal&ndash;water interfaces</h2>
+  <h2>Estimating Pseudo-solvation Energies at Metal&ndash;Liquid Interfaces</h2>
   <p class="desc">The pseudo-solvation energy is the adsorption energy in solvent minus the adsorption energy in vacuum. χ<sub>0</sub> has 2&times; lower error than any prior conservative model (eSEN-md-d predicts a non-conservative force field and can't be used for dynamics).</p>
   <div class="card beige">
     <div class="controls" style="margin-top:0">
@@ -200,7 +200,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ BARRIER ============ -->
 <section class="sec alt" id="barrier"><div class="wrap">
   <div class="kicker">Catalysis</div>
-  <h2>Reaction barriers with explicit water</h2>
+  <h2>Accurately Modeling Reaction Barriers with Explicit Water</h2>
   <p class="desc">24 DFT reaction paths on a metal slab with explicit water, with both models evaluated on the same geometries. χ<sub>0</sub> achieves a mean barrier MAE of 34.1 meV, compared with 57.6 meV for UMA-S-1.2.1 (a 40.7% reduction, two-sided paired permutation test, p = 0.0065).</p>
   <div class="grid2 wide-left">
     <div class="card">
@@ -227,7 +227,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <!-- ============ HOW ============ -->
 <section class="sec alt" id="how"><div class="wrap">
   <div class="kicker">How is this possible?</div>
-  <h2>Data, scaling laws and a graph-free architecture</h2>
+  <h2>χ<sub>0</sub> is the Result of Systematically Scaling Data, Model Parameters, and Compute</h2>
   <p class="desc">We systematically study the components of atomistic modeling. We establish empirical laws that dicate optimal hyperparameters for model training and establish the difficulty of different chemistries. We use a graph-free architecture that learns locality to efficiently leverage modern hardware. Put together, these insights lead to χ<sub>0</sub>, which pushes the accuracy-speed frontier.</p>
   <div class="sweepgrid">
     <div class="card"><div id="sweep-plot" class="plot" style="height:380px"></div></div>
