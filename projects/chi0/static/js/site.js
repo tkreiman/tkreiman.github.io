@@ -95,16 +95,24 @@
             marker: { symbol: 'square', size: 10, color: u.c, line: { color: u.c, width: 2 } }, hovertemplate: '<b>' + u.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
           return;
         }
+        T.push({ x: [nsday(u.ms32), nsday(u.msF)], y: [u[k], u[k]], mode: 'lines+markers', showlegend: false, line: { color: u.c, width: 1.5 },
+          marker: { symbol: 'square', size: [10, 0], color: C.bg, line: { color: u.c, width: 2 } },
+          hovertemplate: '<b>' + u.full + ' (fp32)</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
         T.push({ x: [nsday(u.msF)], y: [u[k]], mode: NARROW ? 'markers' : 'markers+text', name: u.full + ' (' + u.fast + ')', text: ['  ' + u.full], textposition: 'middle right', textfont: { color: u.c },
           marker: { symbol: 'square', size: 10, color: u.c, line: { color: u.c, width: 2 } },
           hovertemplate: '<b>' + u.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
       });
       T.push({ x: chi.map(m => nsday(m.msF)), y: chi.map(m => m[k]), mode: 'lines', name: chiLabel + ' frontier (bf16)', line: { color: C.chi, width: 2.5, dash: 'dot' }, hoverinfo: 'skip', showlegend: false });
       chi.forEach(m => {
+        T.push({ x: [nsday(m.ms32), nsday(m.msF)], y: [m[k], m[k]], mode: 'lines+markers', showlegend: false, line: { color: C.chi, width: 1.8 },
+          marker: { symbol: 'circle', size: [10, 0], color: C.bg, line: { color: C.chi, width: 2.5 } },
+          hovertemplate: '<b>' + m.full + ' (fp32)</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
         T.push({ x: [nsday(m.msF)], y: [m[k]], mode: NARROW ? 'markers' : 'markers+text', name: m.full, text: [m.n], textposition: 'middle right', textfont: { size: 15, color: C.chiText },
           marker: { symbol: 'circle', size: 13, color: C.chi, line: { color: C.chi, width: 2.5 } },
           hovertemplate: '<b>' + m.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
       });
+      T.push({ x: [null], y: [null], mode: 'markers', name: 'Open marker: fp32', marker: { symbol: 'circle', size: 10, color: C.bg, line: { color: C.grayText, width: 2 } }, hoverinfo: 'skip' });
+      T.push({ x: [null], y: [null], mode: 'markers', name: 'Filled marker: bf16 / Nitro', marker: { symbol: 'circle', size: 10, color: C.grayText }, hoverinfo: 'skip' });
       const L = baseLayout({
         margin: NARROW ? { l: 48, r: 6, t: 6, b: 48 } : { l: 70, r: 15, t: 10, b: 60 },
         xaxis: axis(NARROW ? 'MD speed (ns/day)' : 'MD speed, 1,000 atoms, 1 fs (ns/day)', xs() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
@@ -133,7 +141,8 @@
 
     const by = new Map();
     D.rows.forEach(r => { const k = r.m; if (!by.has(k)) by.set(k, { name: k, chi: r.f === 'chi0', s: { cu: [], water: [] } }); by.get(k).s[r.s].push(r); });
-    const models = [...by.values()];
+    // MACE: keep only MACE-POLAR-1 L
+    const models = [...by.values()].filter(m => !m.name.startsWith('MACE') || m.name === 'MACE-POLAR-1 L');
     models.forEach(m => { m.s.cu.sort((a, b) => a.n - b.n); m.s.water.sort((a, b) => a.n - b.n); });
     const cnt = {};
     models.forEach(m => {
@@ -142,7 +151,7 @@
         m.color = CHI[size]; m.symbol = fp ? 'circle-open' : 'circle'; m.dash = fp ? 'dash' : 'solid'; m.label = m.name.replace('chi0', chiLabel); m.order = -1;
       } else {
         const fi = Math.max(0, FAM.findIndex(f => f.m(m.name))); const f = FAM[fi]; m.fam = f.n; m.color = f.c;
-        const i = cnt[f.n] = (cnt[f.n] ?? -1) + 1; m.symbol = SYMS[i % SYMS.length]; m.dash = DASH[i % DASH.length]; m.label = m.name; m.order = fi;
+        const i = cnt[f.n] = (cnt[f.n] ?? -1) + 1; m.symbol = SYMS[i % SYMS.length]; m.dash = DASH[i % DASH.length]; m.label = m.name === 'UMA-S nitro' ? 'UMA-S nitro (bf16)' : m.name; m.order = fi;
       }
     });
     models.sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -150,10 +159,10 @@
     const rank = n => ['Teacher', 'L', 'M', 'S'].indexOf(n.split(' ')[1]) * 2 + (n.includes('fp32') ? 1 : 0);
     models.sort((a, b) => a.chi && b.chi ? rank(a.name) - rank(b.name) : 0);
 
-    const KEY = new Set(['chi0 Teacher (bf16)', 'chi0 L (bf16)', 'chi0 M (bf16)', 'chi0 S (bf16)', 'UMA-S nitro', 'UMA-M tf32', 'MACE-POLAR-1 L', 'PET-OMol L', 'DPA4-Pro', 'DPA4-Nano', 'OrbMol-v2']);
+    const KEY = new Set(['chi0 Teacher (bf16)', 'chi0 L (bf16)', 'chi0 M (bf16)', 'chi0 S (bf16)', 'UMA-S nitro', 'MACE-POLAR-1 L']);
     let vis = new Set(models.filter(m => KEY.has(m.name)).map(m => m.name));
-    const st = { sys: 'cu', metric: 'ns', mem: 'gb' };
-    const sysSeg = () => 'cu';
+    const st = { sys: 'water', metric: 'ns', mem: 'gb' };
+    const sysSeg = () => 'water';
     const metSeg = seg('sp-metric', v => { st.metric = v; $('#dt-group').style.display = v === 'ns' ? '' : 'none'; draw(); });
     const memSeg = () => 'gb';
     $('#sp-dt').addEventListener('input', draw);
@@ -188,7 +197,7 @@
         yaxis2: axis(ylab, Object.assign({ type: 'log', domain: [0.58, 1], anchor: 'x2' }, LOGX)),
         legend: NARROW ? { orientation: 'h', x: 0, y: -0.1, yanchor: 'top', font: { size: 10 }, tracegroupgap: 2 } : { x: 1.01, y: 1, xanchor: 'left', font: { size: 12 }, tracegroupgap: 2 },
         annotations: [
-          { xref: 'paper', yref: 'paper', x: 0, y: 1.035, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Speed</b> — ' + (sys === 'cu' ? 'Cu fcc crystal (periodic)' : 'water droplet (non-periodic)') },
+          { xref: 'paper', yref: 'paper', x: 0, y: 1.035, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Speed</b> — ' + (sys === 'cu' ? 'Cu fcc crystal (periodic)' : 'Water droplet (non-periodic)') },
           { xref: 'paper', yref: 'paper', x: 0, y: 0.465, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Memory</b>' }],
       });
       Plotly.react('speed-plot', T, L, CFG);
