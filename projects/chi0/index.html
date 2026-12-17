@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./static/css/site.css">
   <link rel="icon" href="./static/images/favicon.svg">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>(function(){var t='dark';try{t=localStorage.getItem('chi0-theme')||'dark'}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
 html.locked { overflow: hidden; }
 html.locked body > *:not(#gate) { visibility: hidden !important; }
@@ -55,6 +56,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <a href="#barrier">Barriers</a>
   <a href="#matcalc">Materials</a>
   <a href="#how">How</a>
+  <button class="theme-tg" id="themeBtn" type="button" aria-label="Toggle light/dark mode"></button>
 </nav>
 
 <header class="hero-chi">
@@ -139,6 +141,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
     </div>
     <div class="dropwrap">
       <canvas id="drop"></canvas>
+      <div class="dropframe">Starting frame</div>
       <div class="dropcap" id="drop-cap"></div>
       <div class="dropbar" id="drop-bar"></div>
     </div>

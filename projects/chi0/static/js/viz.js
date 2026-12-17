@@ -253,5 +253,6 @@
     });
   })();
 
-  window.__viz = { animate, reveal, progressive, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU };
+  const fit = (refW, draw) => (c, W, H, t, api) => { if (W >= refW) return draw(c, W, H, t, api); const k = W / refW; c.save(); c.scale(k, k); draw(c, refW, H / k, t, api); c.restore(); };
+  window.__viz = { fit, animate, reveal, progressive, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU };
 })();

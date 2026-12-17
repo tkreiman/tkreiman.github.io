@@ -32,7 +32,7 @@
       build(0.01); reveal($('#sweep-plot'), () => progressive(3400, build), 0.4);
       // sampling bars
       const box = $('.sampbox'), sh = X.mix.share, srt = order.slice().sort((a, b) => sh[b] - sh[a]), mx = sh[srt[0]];
-      $('#samp-bars').innerHTML = srt.map(g => '<div class="sbar"><div style="color:' + col[g] + ';font-weight:600">' + short(g) + ' <span style="color:#14130f;font-weight:400">' + (100 * sh[g]).toFixed(1) + '%</span></div><i style="--w:' + (100 * sh[g] / mx).toFixed(1) + '%;background:' + col[g] + '44;border-color:' + col[g] + '"></i></div>').join('');
+      $('#samp-bars').innerHTML = srt.map(g => '<div class="sbar"><div style="color:' + col[g] + ';font-weight:600">' + short(g) + ' <span style="color:var(--ink);font-weight:400">' + (100 * sh[g]).toFixed(1) + '%</span></div><i style="--w:' + (100 * sh[g] / mx).toFixed(1) + '%;background:' + col[g] + '44;border-color:' + col[g] + '"></i></div>').join('');
       reveal(box, () => setTimeout(() => box.classList.add('rev'), 1800), 0.3);
     })();
 
@@ -50,22 +50,22 @@
         iso.forEach((r, i) => {
           if (i >= k) return; const c = ramp[i];
           T.push({ x: r.fit.map(p => p[0]), y: r.fit.map(p => p[1]), mode: 'lines', line: { color: c, width: 2.4 }, name: lab(r.C) + ' FLOPs', legendgroup: lab(r.C), hoverinfo: 'skip' });
-          T.push({ x: r.pts.map(p => p[0]), y: r.pts.map(p => p[1]), mode: 'markers', marker: { color: c, size: 7, line: { color: '#fff', width: 1 } }, showlegend: false, legendgroup: lab(r.C), hovertemplate: lab(r.C) + ' FLOPs<br>%{x:.0f}M params<br>loss %{y:.3f}<extra></extra>' });
-          T.push({ x: [r.nopt], y: [r.lmin], mode: 'markers', marker: { symbol: 'circle-open', size: 12, color: '#14130f', line: { width: 2 } }, showlegend: false, hovertemplate: 'optimum: %{x:.0f}M params<extra></extra>' });
+          T.push({ x: r.pts.map(p => p[0]), y: r.pts.map(p => p[1]), mode: 'markers', marker: { color: c, size: 7, line: { color: C.bg, width: 1 } }, showlegend: false, legendgroup: lab(r.C), hovertemplate: lab(r.C) + ' FLOPs<br>%{x:.0f}M params<br>loss %{y:.3f}<extra></extra>' });
+          T.push({ x: [r.nopt], y: [r.lmin], mode: 'markers', marker: { symbol: 'circle-open', size: 12, color: C.ink, line: { width: 2 } }, showlegend: false, hovertemplate: 'optimum: %{x:.0f}M params<extra></extra>' });
         });
         Plotly.react('iso-plot', T, baseLayout({ xaxis: axis('Parameters (millions)', { type: 'log', tickvals: [50, 100, 200, 500, 1000], tickformat: '~g', range: [Math.log10(60), Math.log10(1000)] }),
-          yaxis: axis('Evaluation loss', { type: 'log', tickvals: [0.3, 0.4, 0.5, 0.7, 1.0], tickformat: '~g' }), legend: { x: 0.02, y: 0.02, yanchor: 'bottom', font: { size: 11 }, bgcolor: 'rgba(255,255,255,.85)' }, margin: { l: 60, r: 10, t: 10, b: 50 }, }), CFG);
+          yaxis: axis('Evaluation loss', { type: 'log', tickvals: [0.3, 0.4, 0.5, 0.7, 1.0], tickformat: '~g' }), legend: { x: 0.02, y: 0.02, yanchor: 'bottom', font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' }, margin: { l: 60, r: 10, t: 10, b: 50 }, }), CFG);
         // N_opt vs compute
         const kk = Math.min(n, Math.ceil(f * n * 1.15 - 1e-9)), V = [];
         V.push({ x: iso.slice(0, kk).map(r => r.C), y: iso.slice(0, kk).map(r => r.nopt), mode: 'markers', name: 'row optimum', marker: { color: C.chi, size: 10, line: { color: C.chiDeep, width: 1.5 } },
           error_y: { type: 'data', symmetric: false, array: iso.slice(0, kk).map(r => r.hi - r.nopt), arrayminus: iso.slice(0, kk).map(r => r.nopt - r.lo), color: C.chiDeep, thickness: 1.5, width: 4 }, hovertemplate: '%{x:.1e} FLOPs<br>N_opt %{y:.0f}M<extra></extra>' });
         if (f > 0.8) {
           const g = Math.min(1, (f - 0.8) / 0.2), cs = [3e19, 3e19 * Math.pow(3e22 / 3e19, g)], xs = []; for (let i = 0; i <= 30; i++) xs.push(Math.pow(10, lerp(Math.log10(2e19), Math.log10(3e19) + g * (Math.log10(3e22) - Math.log10(3e19)), i / 30)));
-          V.push({ x: xs, y: xs.map(fitN), mode: 'lines', name: 'power-law fit, N ∝ C^' + slope.toFixed(2), line: { color: '#14130f', width: 2, dash: 'dash' }, hoverinfo: 'skip' });
-          if (g > 0.999) V.push({ x: [3e22], y: [ex.N_opt_B * 1000], mode: 'markers+text', name: '3×10²² FLOPs target', text: ['  ≈ ' + ex.N_opt_B + ' B parameters'], textposition: 'middle right', textfont: { color: C.chiDeep, size: 13 }, marker: { symbol: 'star', size: 16, color: C.chi, line: { color: C.chiDeep, width: 1.5 } }, hovertemplate: 'extrapolated N_opt ≈ %{y:.0f}M<extra></extra>' });
+          V.push({ x: xs, y: xs.map(fitN), mode: 'lines', name: 'power-law fit, N ∝ C^' + slope.toFixed(2), line: { color: C.ink, width: 2, dash: 'dash' }, hoverinfo: 'skip' });
+          if (g > 0.999) V.push({ x: [3e22], y: [ex.N_opt_B * 1000], mode: 'markers+text', name: '3×10²² FLOPs target', text: ['  ≈ ' + ex.N_opt_B + ' B parameters'], textposition: 'middle right', textfont: { color: C.chiText, size: 13 }, marker: { symbol: 'star', size: 16, color: C.chi, line: { color: C.chiDeep, width: 1.5 } }, hovertemplate: 'extrapolated N_opt ≈ %{y:.0f}M<extra></extra>' });
         }
         Plotly.react('nopt-plot', V, baseLayout({ xaxis: axis('Compute (FLOPs)', { type: 'log', range: [Math.log10(1.5e19), Math.log10(2e23)], tickmode: 'array', tickvals: [1e19, 1e20, 1e21, 1e22, 1e23], ticktext: ['10¹⁹', '10²⁰', '10²¹', '10²²', '10²³'] }), yaxis: axis('Optimal parameters (millions)', { type: 'log', range: [Math.log10(100), Math.log10(4000)], tickvals: [100, 200, 500, 1000, 2000], tickformat: '~g' }),
-          legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(255,255,255,.85)', font: { size: 11 } }, margin: { l: 60, r: 10, t: 10, b: 50 } }), CFG);
+          legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }, margin: { l: 60, r: 10, t: 10, b: 50 } }), CFG);
       }
       const run = () => progressive(3600, build); build(0.01);
       reveal($('#iso-plot'), run, 0.4); $('#sc-replay').addEventListener('click', run);
@@ -121,7 +121,7 @@
         { x: cv_[k].r, y: cv_[k].med, mode: 'lines', name, line: { color: col, width: 2.4 } }];
       Plotly.react('att-plot', [...band('local', '#6b6a66', 'local heads'), ...band('long', C.chi, 'long-range heads (30 Å layers)'), { x: [1, 45], y: [1, 1], mode: 'lines', line: { color: '#b5b4ae', dash: 'dash', width: 1 }, showlegend: false, hoverinfo: 'skip' }],
         baseLayout({ xaxis: axis('Pair distance (Å)', { type: 'log', range: [Math.log10(0.9), Math.log10(40)], tickvals: [1, 2, 5, 10, 20, 30], tickformat: '~g' }), yaxis: axis('Attention × n', { type: 'log', range: [-3.1, 2.2], tickvals: [1e-3, 1e-2, 0.1, 1, 10, 100], tickformat: '~g' }),
-          legend: { x: 0.02, y: 0.04, yanchor: 'bottom', font: { size: 10 }, bgcolor: 'rgba(255,255,255,.85)' }, margin: { l: 62, r: 8, t: 6, b: 45 } }), CFG);
+          legend: { x: 0.02, y: 0.04, yanchor: 'bottom', font: { size: 10 }, bgcolor: 'rgba(0,0,0,0)' }, margin: { l: 62, r: 8, t: 6, b: 45 } }), CFG);
       setTimeout(upd, 400); upd();
     })();
   }).catch(e => { console.warn('how section', e); fail('sweep-plot', e); });

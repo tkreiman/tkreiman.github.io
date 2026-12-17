@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { C, CFG, axis, baseLayout, loadJSON, fail, $, $$, mae } = window.CHI;
-  const { animate, reveal, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU } = window.__viz;
+  const { fit, animate, reveal, disc, seglin, txt, mol, EL, ease, lerp, cl, TAU } = window.__viz;
   const chiLabel = 'χ₀';
   const growBars = (id, ys, axisKey) => window.__viz.progressive(1000, f => {
     const e = ease(f); Plotly.restyle(id, { [axisKey || 'y']: ys.map(v => v.map(x => x * e)) }, ys.map((_, i) => i));
@@ -23,7 +23,7 @@
       const ev = E.map(o => o[key]), sv = S.map(o => o[key]), z = ev.map(() => 0);
       const tr = (name, y, col, line) => ({ type: 'bar', name, x: names, y: z, text: y.map(v => v.toFixed(2)), textposition: 'outside', cliponaxis: false, marker: { color: col, line: { color: line, width: 2 } }, hovertemplate: name + '<br>%{x}: %{text}<extra></extra>' });
       Plotly.react(id, [tr('Experiment (Soper 2013)', ev, '#cfcdc6', '#6b6a66'), tr(chiLabel + ', 1B-atom droplet', sv, C.chi + 'cc', C.chiDeep)],
-        baseLayout({ barmode: 'group', bargap: .25, yaxis: axis(ylab, { range: rng }), xaxis: { tickfont: { size: 11 } }, legend: { orientation: 'h', y: 1.12 }, margin: { l: 60, r: 10, t: 30, b: 50 } }), CFG);
+        baseLayout({ barmode: 'group', bargap: .25, yaxis: axis(ylab, { range: rng }), xaxis: { tickfont: { size: 11 }, automargin: true }, legend: { orientation: 'h', y: 1.12 }, margin: { l: 60, r: 10, t: 30, b: 50 } }), CFG);
       reveal($('#' + id), () => growBars(id, [ev, sv]), 0.4);
     }
     mk('peak-pos', 'r', 'Position (Å)', [0, 5.6]);
@@ -71,7 +71,7 @@
       const tt = Math.min(t, T_END + 100), r = rhoAt(Math.min(t, 1e3));
       const Lnew = Math.sqrt(N * Math.PI * 0.25 / phiOf(r)), k = Lnew / cur.L; P.forEach(p => { p.x *= k; p.y *= k; }); cur.L = Lnew;
       for (let s = 0; s < 3; s++) step(cur.L);
-      const Leq = Math.sqrt(N * Math.PI * 0.25 / phiOf(cur.sim)), S = H * 0.8 / Leq / 1.0, bx = W * 0.5 - cur.L * S / 2 - W * 0.12, by = H * 0.5 - cur.L * S / 2 - 6;
+      const sm = W <= 521, Leq = Math.sqrt(N * Math.PI * 0.25 / phiOf(cur.sim)), S = H * (sm ? 0.6 : 0.8) / Leq / 1.0, bx = W * (sm ? 0.3 : 0.38) - cur.L * S / 2, by = H * 0.5 - cur.L * S / 2 - 6;
       c.fillStyle = 'rgba(80,130,200,.08)'; c.fillRect(bx, by, cur.L * S, cur.L * S);
       c.strokeStyle = 'rgba(180,200,230,.8)'; c.lineWidth = 2; c.strokeRect(bx, by, cur.L * S, cur.L * S);
       c.save(); c.beginPath(); c.rect(bx, by, cur.L * S, cur.L * S); c.clip();
@@ -87,17 +87,17 @@
       c.restore();
       if (t < 0.01) rho = []; if (rho.length < 400 && (rho.length === 0 || t - rho[rho.length - 1][0] > 0.04)) rho.push([t, r]);
       // density trace
-      const gx = W * 0.62, gw = W * 0.34, gy = H * 0.5, gh = H * 0.36, lo = 0.6 * cur.sim, hi = Math.max(cur.exp, cur.sim) * 1.12;
+      const gx = W * (sm ? 0.6 : 0.62), gw = W * (sm ? 0.36 : 0.34), gy = H * 0.5, gh = H * 0.36, lo = 0.6 * cur.sim, hi = Math.max(cur.exp, cur.sim) * 1.12;
       const Y = v => gy + gh - (v - lo) / (hi - lo) * gh, X = u => gx + u / T_END * gw;
       seglin(c, gx, gy, gx, gy + gh, '#6b7a90', 1); seglin(c, gx, gy + gh, gx + gw, gy + gh, '#6b7a90', 1);
-      seglin(c, gx, Y(cur.exp), gx + gw, Y(cur.exp), '#dfe7f3', 1.3, [5, 4]); txt(c, 'experiment', gx + gw, Y(cur.exp) - 5, { size: 11, col: '#dfe7f3', align: 'right' });
+      seglin(c, gx, Y(cur.exp), gx + gw, Y(cur.exp), '#dfe7f3', 1.3, [5, 4]); if (!sm) txt(c, 'experiment', gx + gw, Y(cur.exp) - 5, { size: 11, col: '#dfe7f3', align: 'right' });
       c.beginPath(); rho.forEach((q, i) => { const x = X(Math.min(q[0], T_END)), y = Y(q[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = C.chi; c.lineWidth = 2.5; c.stroke();
-      txt(c, 'density (g/cm³) over the NPT run', gx, gy - 8, { size: 11, col: '#aebbd0' });
+      if (!sm) txt(c, 'density (g/cm³) over the NPT run', gx, gy - 8, { size: 11, col: '#aebbd0' });
       const cm = cur.model.startsWith('chi0') ? chiLabel : 'UMA-S-1.2.1';
       rd.innerHTML = cur.name + '<br><b>' + r.toFixed(3) + '</b> g/cm³<br><span style="font-size:.8rem;color:#aebbd0">' + (t > T_END * 0.9 ? cm + ' ' + cur.sim.toFixed(3) + ' vs experiment ' + cur.exp.toFixed(3) + ' (' + (100 * (cur.sim / cur.exp - 1)).toFixed(1).replace(/^(\d)/, '+$1') + ' %)' : 'equilibrating&hellip;') + '</span>';
       rd.style.top = '10px'; rd.style.right = '16px';
     }
-    api = animate(cv, draw); setup();
+    api = animate(cv, fit(520, draw)); setup();
     $('#sim-replay').addEventListener('click', setup);
     reveal(cv, setup, 0.4);
   }).catch(e => console.warn('density sim', e));
@@ -137,7 +137,7 @@
       txt(c, ['① the adsorption energy in water', '② the adsorption energy without water', '③ the difference between the two'][st], W / 2, H * 0.08, { align: 'center', size: 15, col: '#52514e' });
     }
     const INK_ = on => on ? '#52514e' : '#aaa';
-    api = animate(cv, draw);
+    api = animate(cv, fit(460, draw));
     $('#solv-play').addEventListener('click', () => api.restart()); reveal(cv, () => api.restart(), 0.45);
     // OC25 bars (animated)
     const cats = ['Pseudo-solvation', 'Adsorption in solvent', 'Adsorption in vacuum'];
@@ -148,7 +148,7 @@
     const T = M.map((m, i) => ({ type: 'bar', name: m.n, x: cats, y: ys[i].map(() => 0), text: ys[i].map(String), textposition: 'outside', cliponaxis: false,
       marker: { color: m.c, opacity: m.p ? .55 : .9, line: { color: m.c, width: 2 }, pattern: m.p ? { shape: m.p, fgcolor: m.c, size: 6, solidity: .35 } : undefined }, hovertemplate: '<b>' + m.n + '</b><br>%{x}: %{text} meV<extra></extra>' }));
     Plotly.react('oc25-plot', T, baseLayout({ barmode: 'group', bargap: .18, yaxis: axis('MAE (meV)', { range: [0, 600] }), xaxis: axis(''), legend: { orientation: 'h', y: -0.15 }, margin: { l: 60, r: 10, t: 10, b: 70 },
-      shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: -0.5, x1: 0.5, y0: 0, y1: 1, fillcolor: '#f3ede1', opacity: .7, line: { width: 0 }, layer: 'below' }] }), CFG);
+      shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: -0.5, x1: 0.5, y0: 0, y1: 1, fillcolor: C.beige, opacity: .7, line: { width: 0 }, layer: 'below' }] }), CFG);
     reveal($('#oc25-plot'), () => growBars('oc25-plot', ys), 0.4);
   })();
 
@@ -159,7 +159,7 @@
     function readout() {
       maxE = Math.max(cur.dft, cur.chi0, cur.uma) * 1.3;
       const eC = (cur.chi0 - cur.dft) * 1000, eU = (cur.uma - cur.dft) * 1000, f = v => (v >= 0 ? '+' : '') + v.toFixed(0) + ' meV';
-      $('#rx-read').innerHTML = '<span>DFT <b style="color:#14130f">' + cur.dft.toFixed(2) + ' eV</b></span><span>' + chiLabel + ' <b>' + cur.chi0.toFixed(2) + ' eV</b> (' + f(eC) + ')</span><span>UMA-S-1.2.1 <b style="color:' + C.uma + '">' + cur.uma.toFixed(2) + ' eV</b> (' + f(eU) + ')</span>';
+      $('#rx-read').innerHTML = '<span>DFT <b style="color:var(--ink)">' + cur.dft.toFixed(2) + ' eV</b></span><span>' + chiLabel + ' <b>' + cur.chi0.toFixed(2) + ' eV</b> (' + f(eC) + ')</span><span>UMA-S-1.2.1 <b style="color:' + C.uma + '">' + cur.uma.toFixed(2) + ' eV</b> (' + f(eU) + ')</span>';
     }
     const waters = [...Array(5)].map((_, i) => ({ x: [.1, .27, .73, .9, .5][i], y: [.12, .3, .26, .1, .08][i], ph: i * 2.1 }));
     function draw(c, W, H, t) {
@@ -195,7 +195,7 @@
     const eC = D.map(r => Math.abs(r.chi0 - r.dft) * 1000), eU = D.map(r => Math.abs(r.uma - r.dft) * 1000), tx = D.map(r => r.surface + ' ' + r.rxn.replace('->', '→'));
     const wins = D.filter((r, i) => eC[i] < eU[i]).length, mC = mae(eC), mU = mae(eU);
     $('#bar-read').innerHTML = '<span>MAE ' + chiLabel + ': <b>' + mC.toFixed(1) + ' meV</b></span><span>UMA-S-1.2.1: <b style="color:' + C.uma + '">' + mU.toFixed(1) + ' meV</b></span><span>' + chiLabel + ' closer on <b>' + wins + ' / ' + D.length + '</b> paths</span>';
-    const box = (y, name, col, fill, x) => ({ type: 'box', y, name, text: tx, boxpoints: 'all', jitter: 0.5, pointpos: 0, boxmean: true, fillcolor: fill, line: { color: col, width: 2 }, marker: { color: col, size: 7, opacity: .75, line: { color: '#fff', width: 1 } },
+    const box = (y, name, col, fill, x) => ({ type: 'box', y, name, text: tx, boxpoints: 'all', jitter: 0.5, pointpos: 0, boxmean: true, fillcolor: fill, line: { color: col, width: 2 }, marker: { color: col, size: 7, opacity: .75, line: { color: C.bg, width: 1 } },
       hovertemplate: '<b>%{text}</b><br>|error| %{y:.0f} meV<extra>' + name + '</extra>' });
     reveal($('#bar-box'), () => Plotly.react('bar-box', [box(eC, chiLabel, C.chiDeep, C.chi + '55'), box(eU, 'UMA-S-1.2.1', C.uma, C.umaS + '40')],
       baseLayout({ yaxis: axis('|forward-barrier error| vs DFT (meV)', { rangemode: 'tozero' }), xaxis: { tickfont: { size: 14 } }, showlegend: false, margin: { l: 70, r: 10, t: 30, b: 40 } }), CFG), 0.3);

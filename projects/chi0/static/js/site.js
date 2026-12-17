@@ -7,6 +7,10 @@
     uma: '#2a6fc4', umaS: '#4f8fd6', umaOld: '#7f9cc0', esen: '#173f78',
     gray: '#8a8880', grayText: '#6b6a66', ink: '#14130f', grid: '#ece9e2', purple: '#7047ad',
   };
+  const DARK = document.documentElement.getAttribute('data-theme') !== 'light';
+  if (DARK) Object.assign(C, { ink: '#e8ebf0', grid: '#262d3a', grayText: '#a9b2bf', esen: '#6b86d6', bg: '#151a23', chiText: '#ff9a52', axisLine: '#3a4352', minorGrid: '#1d2430', beige: '#2a2418' });
+  else Object.assign(C, { bg: '#fff', chiText: '#b4520a', axisLine: '#bdbab2', minorGrid: '#f4f2ed', beige: '#f3ede1' });
+  const NARROW = window.innerWidth < 700;
   const FONT = { family: "'Noto Sans', sans-serif", size: 13, color: C.ink };
   const CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'] };
   const $ = (s, r) => (r || document).querySelector(s);
@@ -16,13 +20,19 @@
 
   function axis(title, extra) {
     return Object.assign({ title: { text: title, standoff: 8 }, gridcolor: C.grid, gridwidth: 1, griddash: 'dot',
-      linecolor: '#bdbab2', mirror: true, ticks: 'outside', zeroline: false }, extra || {});
+      linecolor: C.axisLine, mirror: true, automargin: true, ticks: 'outside', zeroline: false }, extra || {});
   }
-  const LOGX = { dtick: 1, minor: { ticks: 'outside', showgrid: true, gridcolor: '#f4f2ed', griddash: 'dot' }, tickformat: '~g', exponentformat: 'power' };
+  const LOGX = { dtick: 1, minor: { ticks: 'outside', showgrid: true, gridcolor: C.minorGrid, griddash: 'dot' }, tickformat: '~g', exponentformat: 'power' };
   const T125 = { tickmode: 'array', tickvals: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000], tickformat: '~g', minor: { ticks: '', showgrid: false } };
   function baseLayout(extra) {
-    return Object.assign({ font: FONT, paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { l: 70, r: 20, t: 20, b: 55 },
-      hoverlabel: { font: FONT }, legend: { bgcolor: 'rgba(255,255,255,.85)' } }, extra || {});
+    const out = Object.assign({ font: FONT, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', margin: { l: 70, r: 20, t: 20, b: 55 },
+      hoverlabel: { font: FONT }, legend: { bgcolor: 'rgba(0,0,0,0)' } }, extra || {});
+    if (NARROW) {
+      out.font = Object.assign({}, FONT, { size: 11 });
+      out.margin = Object.assign({}, out.margin, { l: Math.min(out.margin.l || 60, 56), r: Math.min(out.margin.r || 10, 10) });
+      out.legend = Object.assign({}, out.legend, { font: { size: 10 } });
+    }
+    return out;
   }
   // segmented-button helper: returns getter, calls cb on change
   function seg(id, cb) {
@@ -39,7 +49,12 @@
     if (el) el.innerHTML = '<p style="padding:2rem;color:#b00">Could not load data (' + err + '). If you opened this file directly from disk, serve the folder over http, e.g. <code>python3 -m http.server</code>.</p>';
   }
   const mae = a => a.reduce((s, x) => s + Math.abs(x), 0) / a.length;
-  window.CHI = { C, CFG, FONT, axis, baseLayout, seg, loadJSON, fail, $, $$, mae, LOGX, T125 };
+  (function () {
+    const b = document.getElementById('themeBtn'); if (!b) return;
+    b.textContent = DARK ? '☀ Light' : '☾ Dark';
+    b.addEventListener('click', () => { try { localStorage.setItem('chi0-theme', DARK ? 'light' : 'dark'); } catch (e) {} location.reload(); });
+  })();
+  window.CHI = { C, DARK, NARROW, CFG, FONT, axis, baseLayout, seg, loadJSON, fail, $, $$, mae, LOGX, T125 };
 
   // ------------------------------------------------------------------ Pareto
   (function pareto() {
@@ -60,7 +75,7 @@
       .map(d => ({ full: 'DPA4-' + d[0], E: d[1] / KCAL, F: d[2] / KCAL, ms: d[3] }));
     const others = [
       { full: 'PET-OMol-L', E: 82.42, F: 7.055, ms: 110.47, sym: 'triangle-up', c: C.purple },
-      { full: 'MACE-OMol-L-0', E: 197.74, F: 10.94, ms: 51.88, sym: 'circle', c: '#9a9992' },
+      { full: 'MACE-POLAR-1-L', E: 135.2, F: 9.445, ms: 161.61, sym: 'circle', c: '#9a9992' },
     ];
 
     const metric = seg('par-metric', draw), xs = () => 'linear', ys = () => 'log';
@@ -69,33 +84,40 @@
       const T = [];
       // DPA4 line
       T.push({ x: dpa.map(d => nsday(d.ms)), y: dpa.map(d => d[k]), mode: 'lines+markers+text', name: 'DPA4 (Nano → Pro)',
-        text: dpa.map((d, i) => i === 0 ? 'DPA4' : ''), textposition: 'top left', textfont: { color: C.grayText },
-        line: { color: '#b8b6b0', width: 1.5 }, marker: { symbol: 'diamond', size: 9, color: '#b8b6b0', line: { color: '#fff', width: 1 } },
+        text: dpa.map((d, i) => i === 0 && !NARROW ? 'DPA4' : ''), textposition: 'top left', textfont: { color: C.grayText },
+        line: { color: '#b8b6b0', width: 1.5 }, marker: { symbol: 'diamond', size: 9, color: '#b8b6b0', line: { color: C.bg, width: 1 } },
         customdata: dpa.map(d => d.full), hovertemplate: '<b>%{customdata}</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
-      others.forEach(o => T.push({ x: [nsday(o.ms)], y: [o[k]], mode: 'markers+text', name: o.full, text: [o.full], textposition: 'top left', textfont: { color: C.grayText },
-        marker: { symbol: o.sym, size: 10, color: o.c, line: { color: '#fff', width: 1 } }, hovertemplate: '<b>' + o.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' }));
+      others.forEach(o => T.push({ x: [nsday(o.ms)], y: [o[k]], mode: NARROW ? 'markers' : 'markers+text', name: o.full, text: ['  ' + o.full], textposition: 'middle right', textfont: { color: C.grayText },
+        marker: { symbol: o.sym, size: 10, color: o.c, line: { color: C.bg, width: 1 } }, hovertemplate: '<b>' + o.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' }));
+      if (k === 'E') {   // Orb-v4: estimated, model not public (energy only)
+        [['Orb-v4*', 9, 33, 'bottom center'], ['Orb-v4 Large*', 6, 29, 'top left']].forEach(o => T.push({ x: [o[1]], y: [o[2]], mode: NARROW ? 'markers' : 'markers+text', name: o[0], text: [o[0]], textposition: o[3], textfont: { color: C.grayText },
+          marker: { symbol: 'pentagon', size: 11, color: '#c9a227', line: { color: C.bg, width: 1 } }, hovertemplate: '<b>' + o[0] + '</b><br>' + o[1] + ' ns/day<br>' + o[2] + ' meV<br>estimated, model not public<extra></extra>' }));
+        T.push({ x: [null], y: [null], mode: 'markers', name: '* estimated, model not public', marker: { size: 0, color: 'rgba(0,0,0,0)' }, hoverinfo: 'skip' });
+      }
       uma.forEach(u => {
         if (u.single) {   // UMA-M: single-GPU (fp32) point only
-          T.push({ x: [nsday(u.ms32)], y: [u[k]], mode: 'markers+text', name: u.full + ' (single GPU, fp32)', text: ['  ' + u.full], textposition: 'middle right', textfont: { color: u.c },
+          T.push({ x: [nsday(u.ms32)], y: [u[k]], mode: NARROW ? 'markers' : 'markers+text', name: u.full, text: ['  ' + u.full], textposition: 'middle right', textfont: { color: u.c },
             marker: { symbol: 'square', size: 10, color: u.c, line: { color: u.c, width: 2 } }, hovertemplate: '<b>' + u.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
           return;
         }
-        T.push({ x: [nsday(u.ms32), nsday(u.msF)], y: [u[k], u[k]], mode: 'lines+markers', name: u.full + ' (fp32 → ' + u.fast + ')',
-          line: { color: u.c, width: 1.5 }, marker: { symbol: 'square', size: [9, 10], color: ['#fff', u.c], line: { color: u.c, width: 2 } },
+        T.push({ x: [nsday(u.msF)], y: [u[k]], mode: NARROW ? 'markers' : 'markers+text', name: u.full + ' (' + u.fast + ')', text: ['  ' + u.full], textposition: 'middle right', textfont: { color: u.c },
+          marker: { symbol: 'square', size: 10, color: u.c, line: { color: u.c, width: 2 } },
           hovertemplate: '<b>' + u.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
-        T.push({ x: [nsday(u.msF)], y: [u[k]], mode: 'text', text: ['  ' + u.full], textposition: 'middle right', showlegend: false, hoverinfo: 'skip', textfont: { color: u.c } });
       });
       T.push({ x: chi.map(m => nsday(m.msF)), y: chi.map(m => m[k]), mode: 'lines', name: chiLabel + ' frontier (bf16)', line: { color: C.chi, width: 2.5, dash: 'dot' }, hoverinfo: 'skip', showlegend: false });
       chi.forEach(m => {
-        T.push({ x: [nsday(m.ms32), nsday(m.msF)], y: [m[k], m[k]], mode: 'lines+markers+text', name: m.full, text: ['', m.n], textposition: 'middle right', textfont: { size: 15, color: C.chiDeep },
-          line: { color: C.chi, width: 1.8 }, marker: { symbol: 'circle', size: [10, 13], color: ['#fff', C.chi], line: { color: C.chi, width: 2.5 } },
+        T.push({ x: [nsday(m.msF)], y: [m[k]], mode: NARROW ? 'markers' : 'markers+text', name: m.full, text: [m.n], textposition: 'middle right', textfont: { size: 15, color: C.chiText },
+          marker: { symbol: 'circle', size: 13, color: C.chi, line: { color: C.chi, width: 2.5 } },
           hovertemplate: '<b>' + m.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
       });
       const L = baseLayout({
-        margin: { l: 70, r: 15, t: 10, b: 60 },
-        xaxis: axis('MD speed, 1,000 atoms, 1 fs (ns/day)', xs() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
-        yaxis: axis((k === 'E' ? 'Total-energy MAE (meV / system)' : 'Force MAE (meV / Å)'), ys() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
-        legend: { orientation: 'h', y: -0.2, x: 0 }
+        margin: NARROW ? { l: 48, r: 6, t: 6, b: 48 } : { l: 70, r: 15, t: 10, b: 60 },
+        xaxis: axis(NARROW ? 'MD speed (ns/day)' : 'MD speed, 1,000 atoms, 1 fs (ns/day)', xs() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
+        yaxis: axis((k === 'E' ? (NARROW ? 'Energy MAE (meV)' : 'Total-energy MAE (meV / system)') : (NARROW ? 'Force MAE (meV/Å)' : 'Force MAE (meV / Å)')), ys() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
+        legend: NARROW ? { orientation: 'h', y: -0.14, x: 0, yanchor: 'top', entrywidth: 160, entrywidthmode: 'pixels', font: { size: 10 } } : { orientation: 'h', y: -0.2, x: 0 },
+        annotations: [
+          { xref: 'paper', yref: 'paper', axref: 'paper', ayref: 'paper', x: 0.975, y: 0.04, ax: 0.875, ay: 0.17, showarrow: true, arrowhead: 2, arrowsize: 1.4, arrowwidth: 4, arrowcolor: C.chi, text: '' },
+          { xref: 'paper', yref: 'paper', x: 0.86, y: 0.17, xanchor: 'right', yanchor: 'bottom', showarrow: false, text: NARROW ? '' : '<b>Better</b>', font: { size: NARROW ? 13 : 17, color: C.chi } }],
       });
       Plotly.react('pareto-plot', T, L, CFG);
     }
@@ -164,12 +186,12 @@
           hovertemplate: '<b>' + m.label + '</b><br>%{x:,} atoms<br>%{y:.4g}<extra></extra>' }, common));
       });
       const L = baseLayout({
-        height: 760, margin: { l: 75, r: 10, t: 30, b: 55 },
+        height: NARROW ? 1250 : 760, margin: { l: 75, r: 10, t: 30, b: NARROW ? 420 : 55 },
         xaxis: axis('Number of atoms', Object.assign({ type: 'log', domain: [0, 1], anchor: 'y' }, LOGX, { tickformat: '~s' })),
         xaxis2: axis('', Object.assign({ type: 'log', domain: [0, 1], anchor: 'y2', matches: 'x', showticklabels: false }, LOGX)),
         yaxis: axis(memlab, Object.assign({ type: 'log', domain: [0, 0.42], anchor: 'x' }, LOGX)),
         yaxis2: axis(ylab, Object.assign({ type: 'log', domain: [0.58, 1], anchor: 'x2' }, LOGX)),
-        legend: { x: 1.01, y: 1, xanchor: 'left', font: { size: 12 }, tracegroupgap: 2 },
+        legend: NARROW ? { orientation: 'h', x: 0, y: -0.1, yanchor: 'top', font: { size: 10 }, tracegroupgap: 2 } : { x: 1.01, y: 1, xanchor: 'left', font: { size: 12 }, tracegroupgap: 2 },
         annotations: [
           { xref: 'paper', yref: 'paper', x: 0, y: 1.035, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Speed</b> — ' + (sys === 'cu' ? 'Cu fcc crystal (periodic)' : 'water droplet (non-periodic)') },
           { xref: 'paper', yref: 'paper', x: 0, y: 0.465, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Memory</b>' }],
@@ -337,7 +359,7 @@
       const box = $('#den-models'); box.innerHTML = '';
       Object.keys(D[setSeg()]).forEach(n => {
         const s = STY[n]; const l = document.createElement('label'); l.className = 'chk';
-        l.innerHTML = '<input type="checkbox"' + (on.has(n) ? ' checked' : '') + '><span class="sw" style="background:' + (s.open ? '#fff' : s.c) + ';border:2px solid ' + s.c + '"></span>' + label(n);
+        l.innerHTML = '<input type="checkbox"' + (on.has(n) ? ' checked' : '') + '><span class="sw" style="background:' + (s.open ? C.bg : s.c) + ';border:2px solid ' + s.c + '"></span>' + label(n);
         l.querySelector('input').addEventListener('change', e => { e.target.checked ? on.add(n) : on.delete(n); draw(); });
         box.appendChild(l);
       });
