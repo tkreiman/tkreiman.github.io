@@ -58,7 +58,7 @@
       const present = vals.filter(v => v != null), mx = Math.max(...present), best = Math.min(...present);
       card.innerHTML = '<canvas></canvas><div class="tb"><h4>' + t.title + '</h4><div class="sb">' + t.sub + '</div>' +
         models.map((m, i) => vals[i] == null ? '' :
-          '<div class="brow' + (m.chi ? ' chi' : '') + (vals[i] === best ? ' best' : '') + (m.gap ? ' gap' : '') + '"><span class="nm">' + m.n + '</span><span class="trk"><i style="--w:' + (100 * vals[i] / mx).toFixed(1) + '%;background:' + m.c + '55;border-color:' + m.c + '"></i></span><span class="vl">' + (t.fmt ? t.fmt(vals[i]) : (vals[i] >= 100 ? vals[i].toFixed(0) : vals[i].toFixed(vals[i] < 10 ? 2 : 1))) + '</span></div>').join('') + '</div>';
+          '<div' + (m.closed ? ' data-tip="OrbMol-v4 is a closed-source model"' : '') + ' class="brow' + (m.closed ? ' closed' : '') + (m.chi ? ' chi' : '') + (vals[i] === best ? ' best' : '') + (m.gap ? ' gap' : '') + '"><span class="nm"' + (m.closed ? ' title="closed-source"' : '') + '>' + m.n + (m.closed ? '*' : '') + '</span><span class="trk"><i style="--w:' + (100 * vals[i] / mx).toFixed(1) + '%;background:' + m.c + '55;border-color:' + m.c + '"></i></span><span class="vl">' + (t.fmt ? t.fmt(vals[i]) : (vals[i] >= 100 ? vals[i].toFixed(0) : vals[i].toFixed(vals[i] < 10 ? 2 : 1))) + '</span></div>').join('') + '</div>';
       grid.appendChild(card);
       animate($('canvas', card), t.anim);
       reveal(card, () => card.classList.add('rev'), 0.35);
@@ -70,7 +70,7 @@
     const M = [
       { k: 'chi', n: chiLabel + ' Teacher', c: '#b4520a', chi: 1 }, { k: 'chiL', n: chiLabel + ' L', c: '#d9691a', chi: 1 }, { k: 'chiM', n: chiLabel + ' M', c: '#f58231', chi: 1 }, { k: 'chiS', n: chiLabel + ' S', c: '#fdb27a', chi: 1 }, { k: 'umam', n: 'UMA-M-1.1', c: '#2a6fc4' }, { k: 'umas', n: 'UMA-S-1.2', c: '#7cb0e8' },
       { k: 'esen', n: 'eSEN-md-d', c: '#173f78', gap: 1 }, { k: 'allsc', n: 'AllScAIP-md-d', c: '#d1443f' }, { k: 'gem', n: 'GemNet-OC', c: '#76B900' },
-      { k: 'pet', n: 'PET-OMol-L', c: '#7047ad' }, { k: 'mace', n: 'MACE-POLAR-L', c: '#9a9992' }, { k: 'orb', n: 'OrbMol-v4', c: '#b8468f' },
+      { k: 'pet', n: 'PET-OMol-L', c: '#7047ad' }, { k: 'mace', n: 'MACE-POLAR-L', c: '#c2c1bb' }, { k: 'orb', n: 'OrbMol-v4', c: '#4a4944', closed: 1 },
     ];
     // energy MAE [meV]; order: conformers, protonation, ligand strain, IE/EA, spin gap, distance scaling, ligand pocket
     const R = {
@@ -95,7 +95,7 @@
     const mx = M.length;
     const sc = $('#omol-avg');
     sc.innerHTML = '<h4>Overall: average rank across all seven tasks (1 = best)</h4>' + gap.map((o, i) =>
-      '<div class="brow' + (o.m.chi ? ' chi' : '') + (i === 0 ? ' best' : '') + '"><span class="nm">' + o.m.n + '</span><span class="trk"><i style="--w:' + (100 * o.g / mx).toFixed(1) + '%;background:' + o.m.c + '55;border-color:' + o.m.c + '"></i></span><span class="vl">' + o.g.toFixed(1) + '</span></div>').join('');
+      '<div' + (o.m.closed ? ' data-tip="OrbMol-v4 is a closed-source model"' : '') + ' class="brow' + (o.m.closed ? ' closed' : '') + (o.m.chi ? ' chi' : '') + (i === 0 ? ' best' : '') + '"><span class="nm"' + (o.m.closed ? ' title="closed-source"' : '') + '>' + o.m.n + (o.m.closed ? '*' : '') + '</span><span class="trk"><i style="--w:' + (100 * o.g / mx).toFixed(1) + '%;background:' + o.m.c + '55;border-color:' + o.m.c + '"></i></span><span class="vl">' + o.g.toFixed(1) + '</span></div>').join('');
     sc.classList.add('tcard'); sc.style.display = 'block';
     reveal(sc, () => sc.classList.add('rev'), 0.3);
     buildCards('omol-grid', T, M);

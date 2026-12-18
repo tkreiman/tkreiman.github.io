@@ -104,7 +104,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <p class="desc">χ<sub>0</sub> has the lowest errors on average across all tasks, with significantly lower errors on the charge and spin evaluations.</p>
   <div class="card summary-card" id="omol-avg"></div>
   <div class="tgrid" id="omol-grid"></div>
-  <p class="note">OMol25 Leaderboard snapshot 12/17/26 (see <a href="https://huggingface.co/spaces/facebook/fairchem_leaderboard" target="_blank" rel="noopener">live leaderboard</a>)</p>
+  <p class="note">*Closed-source model (hatched bars). OMol25 Leaderboard snapshot 12/17/26 (see <a href="https://huggingface.co/spaces/facebook/fairchem_leaderboard" target="_blank" rel="noopener">live leaderboard</a>)</p>
 </div></section>
 
 <section class="sec" id="water"><div class="wrap">
@@ -317,7 +317,9 @@ el.addEventListener('focus',function(){show(el);});
 el.addEventListener('click',function(e){e.stopPropagation();if(pinned===el){hide();}else{pinned=el;show(el);}});
 el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});});
 pop.addEventListener('mouseenter',function(){clearTimeout(t);});pop.addEventListener('mouseleave',later);
-document.addEventListener('click',function(e){if(!pop.contains(e.target))hide();});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.brow.closed');if(b){if(pinned===b){hide();}else{pinned=b;show(b);}return;}if(!pop.contains(e.target))hide();});
+document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.brow.closed');if(b&&!pinned&&cur!==b)show(b);});
+document.addEventListener('mouseout',function(e){var b=e.target.closest&&e.target.closest('.brow.closed');if(b&&!(e.relatedTarget&&b.contains(e.relatedTarget)))later();});
 addEventListener('scroll',function(){if(!pinned)hide();},{passive:true});
 })();
 </script>
