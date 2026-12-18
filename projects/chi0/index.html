@@ -67,7 +67,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="affil">UC Berkeley &middot; NVIDIA</div>
 
   <p class="lede">
-    We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. <b>With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations.</b> As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems.
+    We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. <b>With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations.</b> As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems. We release all of our code and weights, and we look forward to working with the community to continue pushing the frontier of data-driven computational chemistry.
   </p>
 
   <div class="stats">
@@ -78,7 +78,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   </div>
 
   <div class="linkrow">
-    <a class="lbtn" href="#" id="lnk-paper" title="Placeholder: arXiv link coming soon">&#128196; Paper</a>
+    <a class="lbtn" href="#" id="lnk-paper" target="_blank" rel="noopener" title="Paper link coming soon">&#128196; Paper</a>
     <a class="lbtn" href="#" id="lnk-code" title="Placeholder: GitHub link coming soon">&#128187; Code</a>
     <a class="lbtn" href="#" id="lnk-weights" title="Placeholder: Hugging Face link coming soon">&#129303; Weights</a>
     <button class="lbtn" id="lnk-cite" title="Copies BibTeX to the clipboard">&#10066; BibTeX</button>
@@ -213,7 +213,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 
 <section class="sec" id="how"><div class="wrap">
   <div class="kicker">How do we do it?</div>
-  <h2>χ<sub>0</sub> is the Result of Systematically Scaling Data, Model Parameters, and Compute</h2>
+  <h2><span class="chi-h">χ</span><sub>0</sub> is the Result of Systematically Scaling Data, Model Parameters, and Compute</h2>
   <p class="desc">We systematically study the components of atomistic modeling. We first study empirical laws that establish the difficulty of different chemistries.</p>
   <div class="sweepgrid">
     <div class="card"><div id="sweep-plot" class="plot" style="height:380px"></div></div>
@@ -233,7 +233,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
     <div class="card dark"><canvas id="at-cv" class="cv dk" style="height:420px"></canvas><div class="simread" id="at-read"></div></div>
     <div class="card"><div id="cut-plot" class="plot" style="height:200px"></div><div id="att-plot" class="plot" style="height:230px"></div></div>
   </div>
-  <p class="desc">Systematically scaling these three components—model, data, and computation—resulted in  χ<sub>0</sub>, pushing the accuracy-speed frontier for MLIPs. For more details and further evaluations, check out our paper!</p>
+  <p class="desc">Systematically scaling these three components—model, data, and computation—resulted in  χ<sub>0</sub>, pushing the accuracy-speed frontier for MLIPs. For more details and further evaluations, check out <a href="#" class="plink" target="_blank" rel="noopener">our paper</a>!</p>
 </div></section>
 
 <section class="sec" id="ack"><div class="wrap">
