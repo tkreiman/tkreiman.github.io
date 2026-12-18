@@ -63,8 +63,17 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 
 <header class="hero-chi" id="top">
   <h1><span class="chi">χ</span><sub style="font-size:.45em">0</sub></h1>
-  <div class="authors">Authors</div>
-  <div class="affil">UC Berkeley &middot; NVIDIA</div>
+  <div class="authors">
+    <span class="au"><a href="https://people.eecs.berkeley.edu/~ericqu/" target="_blank" rel="noopener">Eric Qu</a><sup>*1,2</sup></span>
+    <span class="au"><a href="https://tkreiman.github.io/" target="_blank" rel="noopener">Tobias Kreiman</a><sup>*1</sup></span>
+    <span class="au">Kelvin Lee<sup>2</sup></span>
+    <span class="au">Atul Thakur<sup>2</sup></span>
+    <span class="au">Yutong Bai<sup>1</sup></span>
+    <span class="au">Justin Smith<sup>2</sup></span>
+    <span class="au"><a href="https://a1k12.github.io/" target="_blank" rel="noopener">Aditi S. Krishnapriyan</a><sup>1</sup></span>
+  </div>
+  <div class="affil"><sup>1</sup>UC Berkeley &nbsp;&middot;&nbsp; <sup>2</sup>NVIDIA</div>
+  <div class="eqnote"><sup>*</sup>Equal contribution, random order</div>
 
   <p class="lede">
     We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. <b>With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations.</b> As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems. We release all of our code and weights, and we look forward to working with the community to continue pushing the frontier of data-driven computational chemistry.
@@ -80,7 +89,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <div class="linkrow">
     <a class="lbtn" href="#" id="lnk-paper" target="_blank" rel="noopener" title="Paper link coming soon">&#128196; Paper</a>
     <a class="lbtn" href="#" id="lnk-code" title="Placeholder: GitHub link coming soon">&#128187; Code</a>
-    <a class="lbtn" href="#" id="lnk-weights" title="Placeholder: Hugging Face link coming soon">&#129303; Weights</a>
+    <a class="lbtn" href="https://huggingface.co/collections/nvidia/alchemi" id="lnk-weights" target="_blank" rel="noopener" title="Model weights on Hugging Face">&#129303; Weights</a>
     <button class="lbtn" id="lnk-cite" title="Copies BibTeX to the clipboard">&#10066; BibTeX</button>
   </div>
   <p class="disclaimer">*Numbers on this page are up to date as of 12/16/26.</p>
@@ -111,7 +120,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <section class="sec" id="water"><div class="wrap">
   <div class="kicker">Scale</div>
   <h2>Simulating 1B Atoms of Water</h2>
-  <p class="desc">To test the limits of χ<sub>0</sub> and push the scale of simulations possible with our model, we simulate 1B atoms of water (about 267&nbsp;nm across) on a GB300 NVL72 rack. This is primarily a proof of concept to demonstrate how far we can scale simulations with χ<sub>0</sub> on modern hardware. We compare the resulting structure against experiment<sup class="cite" data-ref="2" tabindex="0">2</sup> as a preliminary check that the model produces physically meaningful results at this scale. For reference, the animation shows a whole-cell structural model of a <i>Mycoplasma</i> bacterium<sup class="cite" data-ref="11" tabindex="0">11</sup> next to the droplet. While much remains to be tested, this demonstration shows that χ<sub>0</sub> can simulate systems several orders of magnitude beyond its training data, approaching the length scales of simple organisms.</p>
+  <p class="desc">To test the limits of χ<sub>0</sub> and push the scale of simulations possible with our model, we simulate 1B atoms of water (about 267&nbsp;nm across) on a GB300 NVL72 rack. This is primarily a proof of concept to demonstrate how far we can scale simulations with χ<sub>0</sub> on modern hardware. We compare the resulting structure against experiment<sup class="cite" data-ref="2" tabindex="0">2</sup> as a preliminary check that the model produces physically meaningful results at this scale. For reference, the animation shows a whole-cell structural model of a <i>Mycoplasma</i> bacterium<sup class="cite" data-ref="11" tabindex="0">11</sup> next to the droplet. While much remains to be tested, this demonstration suggests that χ<sub>0</sub> can simulate systems several orders of magnitude beyond its training data, approaching the length scales of simple organisms.</p>
   <div class="card beige">
     <div class="dropwrap">
       <canvas id="drop"></canvas>
@@ -133,10 +142,10 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <p class="desc">χ<sub>0</sub> can accurately predict experimental densities of organic liquids<sup class="cite" data-ref="3" tabindex="0">3</sup> and electrolytes<sup class="cite" data-ref="4" tabindex="0">4</sup>. The χ<sub>0</sub> small model runs 10x faster than UMA<sup class="cite" data-ref="5" tabindex="0">5</sup> while being more accurate.</p>
   <div class="card dark" id="sim-card">
     <div class="controls" style="margin-top:0">
-      <div class="cg"><span class="cl lt">Example</span><b>acetic acid, χ₀ Teacher</b></div>
+      <div class="cg"><span class="cl lt">Example</span><b>dibromomethane, χ₀ S (D4)</b></div>
     </div>
     <div class="simwrap"><canvas id="sim"></canvas>
-      <div class="simread" id="sim-read"></div><div class="schem-tag">*Schematic</div></div>
+      <div class="simread" id="sim-read"></div><div class="schem-tag">Real MD trajectory (1,000 atoms)</div></div>
   </div>
   <div class="controls">
     <div class="cg"><span class="cl">Set</span>
@@ -157,7 +166,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <section class="sec" id="matcalc"><div class="wrap">
   <div class="kicker">Materials</div>
   <h2>1 Hour of Fine-tuning on New Functional Gives State-of-the-Art r2SCAN Accuracy</h2>
-  <p class="desc">To probe the representations of the model, we fine-tune with a new r2SCAN head for an hour on 8 B300s. With only 5k steps of fine-tuning on the r2SCAN level of theory<sup class="cite" data-ref="7" tabindex="0">7</sup>, χ<sub>0</sub> achieves the lowest errors on average across the r2SCAN and experimental MatCalc evaluations<sup class="cite" data-ref="6" tabindex="0">6</sup>. The ability to quickly fine-tune to a new, more accurate functional suggests that χ<sub>0</sub> has learned useful and transferable representations of atomistic systems.</p>
+  <p class="desc">To probe the representations of the model, we fine-tune with a new r2SCAN head for an hour on 8 B300s. With only 5k steps of fine-tuning on the r2SCAN level of theory<sup class="cite" data-ref="7" tabindex="0">7</sup>, χ<sub>0</sub> achieves the lowest errors on average across the r2SCAN MatCalc evaluations<sup class="cite" data-ref="6" tabindex="0">6</sup>. The ability to quickly fine-tune to a new, more accurate functional suggests that χ<sub>0</sub> has learned useful and transferable representations of atomistic systems.</p>
   <h3 class="sub">r2SCAN benchmark</h3>
   <div class="tgrid five" id="mat-grid"></div>
   <h3 class="sub">Experimental benchmark</h3>
@@ -238,7 +247,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 
 <section class="sec" id="ack"><div class="wrap">
   <h2>Acknowledgements</h2>
-  <p class="desc">We would like to thank Sanjeev Raja, Ishan Amin, Yue Jian, Ivan Kuang, Boyu Qie, Theo Sternlieb, Nithin Chalapathi, Yiheng Du, Kai Nelson, Lucas Aschenbach, and the members of the ASK lab for helpful feedback and discussions on earlier versions of this work. We also would like to thank Sam Blau, Dallas Foster, Sanjay Choudhry, Ying Shi Teh, Zhuotao Jin, Sara Schumacher, and Bruce McGowan from NVIDIA.</p>
+  <p class="desc">We would like to thank Sanjeev Raja, Ishan Amin, Yue Jian, Ivan Kuang, Boyu Qie, Theo Sternlieb, Nithin Chalapathi, Yiheng Du, Kai Nelson, Lucas Aschenbach, and the members of the ASK lab for helpful feedback and discussions on earlier versions of this work. We also would like to thank Sam Blau, Dallas Foster, Sanjay Choudhry, Ying Shi Teh, Zhuotao Jin, Sara Schumacher, and Bruce McGowan from NVIDIA. This material is based upon work supported by the U.S. Department of Energy, Office of Science, Office of Advanced Scientific Computing Research, via the RAPIDS Institute under the Scientific Discovery through Advanced Computing (SciDAC) program. This work was partially funded by the Office of Science, Office of Basic Energy Sciences in the Chemical Sciences, Geosciences, and Biosciences subprogram at Lawrence Berkeley National Laboratory under contract #DE-AC02-05CH11231. This research used resources of the National Energy Research Scientific Computing Center (NERSC), a Department of Energy User Facility using NERSC award ASCR-ERCAP0037412.</p>
 </div></section>
 
 <section class="sec alt" id="bibtex"><div class="wrap">

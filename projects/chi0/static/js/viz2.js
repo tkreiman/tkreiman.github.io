@@ -31,76 +31,56 @@
     mk('peak-hgt', 'g', 'Height of g(r)', [0, 2.9]);
   }).catch(e => fail('peak-pos', e));
 
-  // ------------------------------------------------------------ density simulation cartoon
-  loadJSON('./data/density.json').then(function (D) {
-    const rd = $('#sim-read'), cv = $('#sim');
-    const SYS = 'acetic_acid', MODEL = 'chi0 Teacher + D4', NAME = 'acetic acid', set = 'liquids';
-    let cur = null;
-    const rowOf = (s, sys, m) => (D[s][m] || []).find(r => r.sys === sys);
-    // --- soft-disc 2D molecular dynamics
-    const N = 70; let P = [], api, rho = [], T_END = 7;
-    let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    const phiOf = r => 0.30 + 0.17 * r;
-    function setup() {
-      const row = rowOf(set, SYS, MODEL); if (!row) return;
-      cur = { exp: row.exp, sim: row.v, name: NAME, model: MODEL, set };
-      const L0 = Math.sqrt(N * Math.PI * 0.25 / phiOf(cur.sim * 0.72)); P = [];
-      const n = Math.ceil(Math.sqrt(N));
-      for (let i = 0; i < N; i++) P.push({ x: ((i % n) + 0.5 + 0.2 * (rnd() - .5)) / n * L0, y: (Math.floor(i / n) + 0.5 + 0.2 * (rnd() - .5)) / n * L0, vx: rnd() - .5, vy: rnd() - .5, a: rnd() * TAU, w: 0 });
-      cur.L = L0; rho = []; api && api.restart();
-    }
-    function rhoAt(t) {
-      const e = Math.exp(-t / 1.6);
-      return cur.sim + (0.72 * cur.sim - cur.sim) * e * Math.cos(TAU * t / 2.6) + 0.004 * cur.sim * Math.sin(t * 7.3) * (1 - e * 0.5);
-    }
-    function step(L) {
-      const dt = 0.012;
-      for (const p of P) { p.fx = 0; p.fy = 0; }
-      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-        let dx = P[i].x - P[j].x, dy = P[i].y - P[j].y; dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L);
-        const r2 = dx * dx + dy * dy; if (r2 < 1.05) { const r = Math.sqrt(r2) + 1e-6, f = 45 * (1.02 - r) / r; P[i].fx += f * dx; P[i].fy += f * dy; P[j].fx -= f * dx; P[j].fy -= f * dy; }
-      }
-      for (const p of P) {
-        p.vx = (p.vx + p.fx * dt) * 0.995 + (rnd() - .5) * 0.12; p.vy = (p.vy + p.fy * dt) * 0.995 + (rnd() - .5) * 0.12;
-        const v = Math.hypot(p.vx, p.vy); if (v > 4) { p.vx *= 4 / v; p.vy *= 4 / v; }
-        p.x += p.vx * dt; p.y += p.vy * dt; p.w = p.w * 0.98 + (rnd() - .5) * 0.6; p.a += p.w * dt * 3;
-        p.x = (p.x % L + L) % L; p.y = (p.y % L + L) % L;
-      }
-    }
+  // ------------------------------------------------------------ density simulation: a real chi0 NPT trajectory (dibromomethane)
+  Promise.all([loadJSON('./data/dibromomethane.json'), fetch('./data/dibromomethane_frames.u16').then(r => r.arrayBuffer())]).then(function ([M, buf]) {
+    const rd = $('#sim-read'), cv = $('#sim'), Q = new Uint16Array(buf), N = M.n, NF = M.nframes, FPS = 30, HOLD = 3.5, T_PLAY = NF / FPS, T_CYC = T_PLAY + HOLD;
+    const RAD = { C: 0.62, H: 0.3, Br: 0.85 }, COL = { C: '#8a8d94', H: '#f4f6fa', Br: '#b5483a' };
+    const view = { yaw: 0.6, pitch: 0.35 }; let drag = null;
+    cv.style.cursor = 'grab'; cv.style.touchAction = 'pan-y';
+    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
+    cv.addEventListener('pointermove', e => { if (!drag) return; view.yaw += (e.clientX - drag.x) * 0.008; view.pitch = cl(view.pitch + (e.clientY - drag.y) * 0.008, -1.3, 1.3); drag = { x: e.clientX, y: e.clientY }; });
+    // density over the played window: NPT part of the thermo output, smoothed (about 2 ps running mean)
+    const T1 = M.t0 + (NF - 1) * M.dt, keep = M.thermo_t.map((u, i) => i).filter(i => M.thermo_t[i] >= M.t0 && M.thermo_t[i] <= T1);
+    const TT = keep.map(i => M.thermo_t[i]), RR = keep.map(i => M.thermo_rho[i]);
+    const SR = RR.map((_, i, A) => { const a = Math.max(0, i - 20), b = Math.min(A.length - 1, i + 20); let q = 0; for (let k = a; k <= b; k++) q += A[k]; return q / (b - a + 1); });
+    const lo = Math.min(Math.min(...SR), M.rho_exp) - 0.02, hi = Math.max(Math.max(...SR), M.rho_exp) + 0.02;
     function draw(c, W, H, t) {
-      if (!cur) return;
-      if (t > T_END + 3) { setup(); return; }
-      const tt = Math.min(t, T_END + 100), r = rhoAt(Math.min(t, 1e3));
-      const Lnew = Math.sqrt(N * Math.PI * 0.25 / phiOf(r)), k = Lnew / cur.L; P.forEach(p => { p.x *= k; p.y *= k; }); cur.L = Lnew;
-      for (let s = 0; s < 3; s++) step(cur.L);
-      const sm = W <= 521, Leq = Math.sqrt(N * Math.PI * 0.25 / phiOf(cur.sim)), S = H * (sm ? 0.6 : 0.8) / Leq / 1.0, bx = W * (sm ? 0.3 : 0.38) - cur.L * S / 2, by = H * 0.5 - cur.L * S / 2 - 6;
-      c.fillStyle = 'rgba(80,130,200,.08)'; c.fillRect(bx, by, cur.L * S, cur.L * S);
-      c.strokeStyle = 'rgba(180,200,230,.8)'; c.lineWidth = 2; c.strokeRect(bx, by, cur.L * S, cur.L * S);
-      c.save(); c.beginPath(); c.rect(bx, by, cur.L * S, cur.L * S); c.clip();
-      // acetic acid, CH3-C(=O)-OH, in the molecule frame (units of the disc diameter)
-      const AA = [[-0.42, 0.10, 'C', .19], [0.02, 0.0, 'C', .19], [0.26, -0.34, 'O', .18], [0.30, 0.28, 'O', .18], [0.56, 0.34, 'H', .09], [-0.60, -0.14, 'H', .09], [-0.55, 0.34, 'H', .09], [-0.62, 0.16, 'H', .09]];
-      const AB = [[0, 1], [1, 2], [1, 3], [3, 4], [0, 5], [0, 6]];
-      for (const p of P) {
-        const x = bx + p.x * S, y = by + p.y * S, ca = Math.cos(p.a), sa = Math.sin(p.a);
-        const q = AA.map(a => [x + S * (a[0] * ca - a[1] * sa), y + S * (a[0] * sa + a[1] * ca), a[2], a[3]]);
-        AB.forEach(b => seglin(c, q[b[0]][0], q[b[0]][1], q[b[1]][0], q[b[1]][1], 'rgba(200,210,225,.8)', 0.07 * S));
-        q.forEach(a => disc(c, a[0], a[1], a[3] * S, a[2] === 'O' ? '#e0483a' : a[2] === 'C' ? '#8a8d94' : '#f4f6fa', 'rgba(0,0,0,.35)'));
+      const SIMT = new URLSearchParams(location.search).get('simt'), tl = SIMT !== null ? +SIMT : t % T_CYC, ff = Math.min(NF - 1.001, tl * FPS), f0 = Math.floor(ff), a = ff - f0, tps = M.t0 + ff * M.dt;
+      const L = M.L[f0] + (M.L[f0 + 1] - M.L[f0]) * a;
+      view.yaw += drag ? 0 : 0.004;
+      const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch), R = M.range;
+      const sm = W <= 521, S = H * (sm ? 0.5 : 0.62) / L, bx = W * 0.3, by = H * 0.5 - 4;
+      const proj = (x, y, z) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = 1 / (1 - z2 / (4 * L)); return [bx + x1 * S * f, by + y1 * S * f, z2, f]; };
+      const idx = new Array(N), Z = new Float32Array(N), X = new Float32Array(N), Y = new Float32Array(N), F = new Float32Array(N), jump = 0.3 * 65535;
+      for (let i = 0; i < N; i++) {
+        const o0 = (f0 * N + i) * 3, o1 = o0 + N * 3, v = [0, 1, 2].map(k => { const q0 = Q[o0 + k], q1 = Q[o1 + k]; return Math.abs(q1 - q0) > jump ? (a < 0.5 ? q0 : q1) : q0 + (q1 - q0) * a; });
+        const p = proj((v[0] / 65535 - 0.5) * R, -(v[1] / 65535 - 0.5) * R, (v[2] / 65535 - 0.5) * R);
+        X[i] = p[0]; Y[i] = p[1]; Z[i] = p[2]; F[i] = p[3]; idx[i] = i;
       }
-      c.restore();
-      if (t < 0.01) rho = []; if (rho.length < 400 && (rho.length === 0 || t - rho[rho.length - 1][0] > 0.04)) rho.push([t, r]);
-      // density trace
-      const gx = W * (sm ? 0.6 : 0.62), gw = W * (sm ? 0.36 : 0.34), gy = H * 0.5, gh = H * 0.36, lo = 0.6 * cur.sim, hi = Math.max(cur.exp, cur.sim) * 1.12;
-      const Y = v => gy + gh - (v - lo) / (hi - lo) * gh, X = u => gx + u / T_END * gw;
+      const h = L / 2, V = [[-h, -h, -h], [h, -h, -h], [h, h, -h], [-h, h, -h], [-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]].map(v => proj(v[0], v[1], v[2]));
+      [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(e => seglin(c, V[e[0]][0], V[e[0]][1], V[e[1]][0], V[e[1]][1], 'rgba(180,200,230,.55)', 1.5));
+      idx.sort((p, q) => Z[p] - Z[q]); c.lineCap = 'round';
+      for (const b of M.bonds) { if (Math.hypot(X[b[0]] - X[b[1]], Y[b[0]] - Y[b[1]]) > 4 * S) continue; seglin(c, X[b[0]], Y[b[0]], X[b[1]], Y[b[1]], 'rgba(200,210,225,.55)', Math.max(1, 0.1 * S)); }
+      for (const i of idx) { const e = M.species[i], dep = 0.72 + 0.28 * cl((Z[i] / (L * 0.7) + 1) / 2); c.globalAlpha = dep; disc(c, X[i], Y[i], RAD[e] * S * F[i] * 0.95, COL[e], 'rgba(0,0,0,.35)'); }
+      c.globalAlpha = 1;
+      // density trace over the played window
+      const gx = W * (sm ? 0.62 : 0.64), gw = W * (sm ? 0.34 : 0.32), gy = H * 0.3, gh = H * 0.46, fs = sm ? 13 : 17;
+      const Y2 = v => gy + gh - (v - lo) / (hi - lo) * gh, X2 = u => gx + (u - M.t0) / (T1 - M.t0) * gw;
       seglin(c, gx, gy, gx, gy + gh, '#6b7a90', 1); seglin(c, gx, gy + gh, gx + gw, gy + gh, '#6b7a90', 1);
-      seglin(c, gx, Y(cur.exp), gx + gw, Y(cur.exp), '#dfe7f3', 1.3, [5, 4]); if (!sm) txt(c, 'experiment', gx + gw, Y(cur.exp) - 5, { size: 17, col: '#dfe7f3', align: 'right' });
-      c.beginPath(); rho.forEach((q, i) => { const x = X(Math.min(q[0], T_END)), y = Y(q[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = C.chi; c.lineWidth = 2.5; c.stroke();
-      if (!sm) txt(c, 'density (g/cm³) over the NPT run', gx, gy - 8, { size: 17, col: '#aebbd0' });
-      const cm = cur.model.startsWith('chi0') ? chiLabel : 'UMA-S-1.2.1';
-      rd.innerHTML = cur.name + '<br><b>' + r.toFixed(3) + '</b> g/cm³<br><span style="font-size:var(--fs-s);color:#aebbd0">' + (t > T_END * 0.9 ? cm + ' ' + cur.sim.toFixed(3) + ' vs experiment ' + cur.exp.toFixed(3) + ' (' + (100 * (cur.sim / cur.exp - 1)).toFixed(1).replace(/^(\d)/, '+$1') + ' %)' : 'equilibrating&hellip;') + '</span>';
+      seglin(c, gx, Y2(M.rho_exp), gx + gw, Y2(M.rho_exp), '#dfe7f3', 1.3, [5, 4]);
+      txt(c, 'density', gx, gy - 12, { size: fs, col: '#aebbd0' });
+      txt(c, 'experiment', gx + gw, gy - 12, { size: fs, col: '#dfe7f3', align: 'right' });
+      c.beginPath(); TT.forEach((u, i) => { const x = X2(u), y = Y2(SR[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = 'rgba(160,185,220,.45)'; c.lineWidth = 2; c.stroke();
+      c.beginPath(); let st = false, last = null; TT.forEach((u, i) => { if (u > tps) return; const x = X2(u), y = Y2(SR[i]); st ? c.lineTo(x, y) : c.moveTo(x, y); st = true; last = [x, y]; }); c.strokeStyle = C.chi; c.lineWidth = 3; c.stroke();
+      if (last) disc(c, last[0], last[1], 5.5, C.chi, '#fff');
+      // final prediction, only at the end of the run
+      const fin = tl > T_PLAY - 0.2;
+      rd.style.opacity = fin ? 1 : 0; rd.style.transition = 'opacity .5s';
+      rd.innerHTML = chiLabel + ': <b>' + M.rho_window.toFixed(3) + '</b> g/cm³<br>Experiment: <b style="color:#dfe7f3">' + M.rho_exp.toFixed(3) + '</b> g/cm³';
       rd.style.top = '10px'; rd.style.right = '16px';
     }
-    api = animate(cv, fit(520, draw)); setup();
-    reveal(cv, setup, 0.4);
+    animate(cv, fit(520, draw));
   }).catch(e => console.warn('density sim', e));
 
   // ------------------------------------------------------------ pseudo-solvation animation
