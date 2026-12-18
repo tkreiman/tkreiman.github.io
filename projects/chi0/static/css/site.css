@@ -256,3 +256,4 @@ pre.bib { margin: .6rem 0 0; padding: 1rem 1.2rem; background: var(--panel); bor
 /* closed-source model: diagonal-line texture */
 .brow.closed .trk i { background-image: repeating-linear-gradient(135deg, #4a4944 0 2px, transparent 2px 6px) !important; background-color: #4a494422 !important; }
 .brow.closed { cursor: help; }
+.hero-chi .disclaimer { margin: .9rem auto 0; font-size: var(--fs-s); color: var(--muted); text-align: center; }

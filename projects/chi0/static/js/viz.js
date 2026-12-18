@@ -206,15 +206,30 @@
         disc(c, x, y, 9, heat ? '#f0a27a' : ((i + j) % 2 ? '#7aa7e8' : '#f0a27a'));
       }
     }
+    function arrow(c, x1, y1, x2, y2, col, w) {
+      const a = Math.atan2(y2 - y1, x2 - x1), h = 7; seglin(c, x1, y1, x2, y2, col, w || 2.5);
+      c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - h * Math.cos(a - 0.45), y2 - h * Math.sin(a - 0.45)); c.lineTo(x2 - h * Math.cos(a + 0.45), y2 - h * Math.sin(a + 0.45)); c.closePath(); c.fillStyle = col; c.fill();
+    }
     function aLatt(c, W, H, t) {
-      const f = 1 + 0.12 * Math.sin(t * 1.4), sx = W * 0.12 * f; lattDraw(c, W, H, f, 0, 0, t, 0);
-      seglin(c, W * 0.5 - sx, H * 0.86, W * 0.5, H * 0.86, C.chi, 2); seglin(c, W * 0.5 - sx, H * 0.82, W * 0.5 - sx, H * 0.9, C.chi, 2); seglin(c, W * 0.5, H * 0.82, W * 0.5, H * 0.9, C.chi, 2);
+      const f = 1 + 0.2 * Math.sin(t * 1.6), sx = W * 0.12 * f, cx = W * 0.5, y = H * 0.5 + sx * 0.45; lattDraw(c, W, H, f, 0, 0, t, 0);
+      arrow(c, cx + sx / 2 - 2, y, cx + sx - 10, y, C.chi, 2); arrow(c, cx + sx / 2 + 2, y, cx + 10, y, C.chi, 2); txt(c, 'a', cx + sx / 2, y - 5, { align: 'center', size: 15, bold: 1, col: C.chi });
     }
     function aBulk(c, W, H, t) {
-      const f = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 1.6)); lattDraw(c, W, H, f, 0, 0, t, 0);
-      [[0.1, 0.5, 1, 0], [0.9, 0.5, -1, 0], [0.5, 0.1, 0, 1], [0.5, 0.9, 0, -1]].forEach(a => { const x = W * a[0], y = H * a[1], l = 14; seglin(c, x, y, x + a[2] * l, y + a[3] * l, C.chi, 2.5); });
+      // uniform squeeze: a box closes in on the lattice from all sides, arrows sit outside the box
+      const p = 0.5 + 0.5 * Math.sin(t * 1.6), f = 0.78 * (1 - 0.2 * p), sx = W * 0.12 * f, cx = W * 0.5, cy = H * 0.5;
+      const hw = 2 * sx + 17, hh = 0.9 * sx + 17;
+      lattDraw(c, W, H, f, 0, 0, t, 0);
+      c.beginPath(); c.roundRect(cx - hw, cy - hh, 2 * hw, 2 * hh, 6); c.strokeStyle = C.chi; c.lineWidth = 2.5; c.stroke();
+      const l = 16;
+      arrow(c, cx - hw - l, cy, cx - hw - 2, cy, C.chi, 3); arrow(c, cx + hw + l, cy, cx + hw + 2, cy, C.chi, 3);
+      arrow(c, cx, cy - hh - l * 0.8, cx, cy - hh - 2, C.chi, 3); arrow(c, cx, cy + hh + l * 0.8, cx, cy + hh + 2, C.chi, 3);
     }
-    function aShear(c, W, H, t) { lattDraw(c, W, H, 1, 0.5 * Math.sin(t * 1.5), 0, t, 0); seglin(c, W * 0.1, H * 0.12, W * 0.9, H * 0.12, C.chi, 2.5); seglin(c, W * 0.1, H * 0.88, W * 0.9, H * 0.88, '#b8b4a8', 2.5); }
+    function aShear(c, W, H, t) {
+      const sh = 0.8 * Math.sin(t * 1.5); lattDraw(c, W, H, 1, sh, 0, t, 0);
+      const d = 26 * Math.sin(t * 1.5), ty = H * 0.04, by = H * 0.96;
+      seglin(c, W * 0.1, ty, W * 0.9, ty, C.chi, 4); arrow(c, W * 0.5, ty + 9, W * 0.5 + d, ty + 9, C.chi, 2.5);
+      seglin(c, W * 0.1, by, W * 0.9, by, '#b8b4a8', 4);
+    }
     function aExp(c, W, H, t) { const h = 0.5 + 0.5 * Math.sin(t * 1.2); lattDraw(c, W, H, 0.9 + 0.2 * h, 0, 1, t, 1 + 3 * h); }
     function aGru(c, W, H, t) { const f = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 1.4)); lattDraw(c, W, H, f, 0, 0, t, 2.5 * (1 / f)); }
 
