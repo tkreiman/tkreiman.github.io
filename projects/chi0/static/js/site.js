@@ -113,12 +113,12 @@
         yaxis: axis((k === 'E' ? (NARROW ? 'Energy MAE (meV)' : 'Total-energy MAE (meV / system)') : (NARROW ? 'Force MAE (meV/Å)' : 'Force MAE (meV / Å)')), ys() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
         legend: NARROW ? { orientation: 'h', y: -0.14, x: 0, yanchor: 'top', entrywidth: 160, entrywidthmode: 'pixels', font: { size: 14 } } : { orientation: 'h', y: -0.2, x: 0 },
         annotations: [
-          { xref: 'paper', yref: 'paper', axref: 'paper', ayref: 'paper', x: 0.975, y: 0.04, ax: 0.875, ay: 0.17, showarrow: true, arrowhead: 2, arrowsize: 1.4, arrowwidth: 4, arrowcolor: C.chi, text: '' },
-          { xref: 'paper', yref: 'paper', x: 0.915 + 12 / pw, y: 0.118 + 24 / ph, xanchor: 'center', yanchor: 'middle', textangle: ang, showarrow: false, text: NARROW ? '' : '<b>Better</b>', font: { size: NARROW ? 13 : 19, color: C.chi } }],
+          { xref: 'paper', yref: 'paper', axref: 'paper', ayref: 'paper', x: 0.975, y: 0.04, ax: 0.895, ay: 0.144, showarrow: true, arrowhead: 2, arrowsize: 1.2, arrowwidth: 3, arrowcolor: '#8a8880', text: '' },
+          { xref: 'paper', yref: 'paper', x: 0.927 + 8 / pw, y: 0.102 + 16 / ph, xanchor: 'center', yanchor: 'middle', textangle: ang, showarrow: false, text: NARROW ? '' : '<b>Better</b>', font: { size: NARROW ? 13 : 17, color: '#8a8880' } }],
       });
       Plotly.react('pareto-plot', T, L, CFG).then(() => {   // re-measure the real plot area so the label is exactly parallel to the arrow
         const z = pel._fullLayout && pel._fullLayout._size; if (!z || NARROW) return;
-        Plotly.relayout(pel, { 'annotations[1].textangle': Math.atan2(0.13 * z.h, 0.10 * z.w) * 180 / Math.PI, 'annotations[1].x': 0.915 + 8 / z.w, 'annotations[1].y': 0.118 + 16 / z.h });
+        Plotly.relayout(pel, { 'annotations[1].textangle': Math.atan2(0.13 * z.h, 0.10 * z.w) * 180 / Math.PI, 'annotations[1].x': 0.927 + 8 / z.w, 'annotations[1].y': 0.102 + 16 / z.h });
       });
     }
     draw();

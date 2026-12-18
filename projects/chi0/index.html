@@ -139,13 +139,13 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <section class="sec alt" id="density"><div class="wrap">
   <div class="kicker">Condensed-phase accuracy</div>
   <h2>10&times; Speedup for Predicting Experimental Liquid and Electrolyte Densities</h2>
-  <p class="desc">χ<sub>0</sub> can accurately predict experimental densities of organic liquids<sup class="cite" data-ref="3" tabindex="0">3</sup> and electrolytes<sup class="cite" data-ref="4" tabindex="0">4</sup>. The χ<sub>0</sub> small model runs 10x faster than UMA<sup class="cite" data-ref="5" tabindex="0">5</sup> while being more accurate.</p>
+  <p class="desc">χ<sub>0</sub> can accurately predict experimental densities of organic liquids<sup class="cite" data-ref="3" tabindex="0">3</sup> and electrolytes<sup class="cite" data-ref="4" tabindex="0">4</sup>. The χ<sub>0</sub> small model runs 10x faster than UMA-S-1.2.1<sup class="cite" data-ref="5" tabindex="0">5</sup> while being more accurate. The example below is a real χ<sub>0</sub> trajectory of dibromomethane: the molecules show only the first 24 ps (shaded), while the density curve covers the full 1 ns.</p>
   <div class="card dark" id="sim-card">
     <div class="controls" style="margin-top:0">
       <div class="cg"><span class="cl lt">Example</span><b>dibromomethane, χ₀ S (D4)</b></div>
     </div>
     <div class="simwrap"><canvas id="sim"></canvas>
-      <div class="simread" id="sim-read"></div><div class="schem-tag">Real MD trajectory (1,000 atoms)</div></div>
+      <div class="simread" id="sim-read"></div><div class="schem-tag">Real MD trajectory</div></div>
   </div>
   <div class="controls">
     <div class="cg"><span class="cl">Set</span>
@@ -203,13 +203,13 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 <section class="sec alt" id="scaling"><div class="wrap">
   <div class="kicker">Efficiency</div>
   <h2>Efficient use of Modern Hardware Leads to Speed and Memory Gains</h2>
-  <p class="desc">We estimate the model FLOPs utilization (MFU)—the share of the GPU&rsquo;s peak bf16 throughput that goes into useful model compute—during training and inference for UMA and χ<sub>0</sub>. A higher MFU means the model is more effectively using the hardware.</p>
+  <p class="desc">We estimate the model FLOPs utilization (MFU)—the share of the GPU&rsquo;s peak bf16 throughput that goes into useful model compute—during training and inference for UMA-S-1.2.1 and χ<sub>0</sub>. A higher MFU means the model is more effectively using the hardware.</p>
   <div class="card mfucard tcard" id="mfu">
     <div class="mfu-l"><h4>Training efficiency on a B300</h4>
       <div class="mfu-bars"></div></div>
     <div class="mfu-r"><b>50&times;</b><span>higher training MFU than UMA-S-1.2.1</span></div>
   </div>
-  <p class="desc">We report speed and memory consumption on one B300 for a water droplet ranging from 10-10M atoms. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA.</p>
+  <p class="desc">We report speed and memory consumption on one B300 for a water droplet ranging from 10-10M atoms. χ<sub>0</sub> can fit 100x more atoms on a single GPU than UMA-S-1.2.1.</p>
   <div class="controls">
     <div class="cg"><span class="cl">Speed metric</span>
       <div class="seg" id="sp-metric"><button data-v="ns" class="on">ns / day</button><button data-v="ms">ms / step</button><button data-v="us">µs / atom-step</button></div></div>

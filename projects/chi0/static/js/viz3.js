@@ -68,7 +68,7 @@
           legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 17 } }, margin: { l: 60, r: 10, t: 10, b: 50 } }), CFG);
       }
       const run = () => progressive(3600, build); build(0.01);
-      reveal($('#iso-plot'), () => { const again = () => { run(); setTimeout(again, 3600 + 3000); }; again(); }, 0.4);
+      reveal($('#iso-plot'), run, 0.4);   // plays once
     })();
 
     // ============================================================ 3. learned attention

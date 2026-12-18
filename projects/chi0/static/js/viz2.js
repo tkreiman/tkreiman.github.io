@@ -40,13 +40,12 @@
     cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
     cv.addEventListener('pointermove', e => { if (!drag) return; view.yaw += (e.clientX - drag.x) * 0.008; view.pitch = cl(view.pitch + (e.clientY - drag.y) * 0.008, -1.3, 1.3); drag = { x: e.clientX, y: e.clientY }; });
-    // density over the played window: NPT part of the thermo output, smoothed (about 2 ps running mean)
-    const T1 = M.t0 + (NF - 1) * M.dt, keep = M.thermo_t.map((u, i) => i).filter(i => M.thermo_t[i] >= M.t0 && M.thermo_t[i] <= T1);
-    const TT = keep.map(i => M.thermo_t[i]), RR = keep.map(i => M.thermo_rho[i]);
-    const SR = RR.map((_, i, A) => { const a = Math.max(0, i - 20), b = Math.min(A.length - 1, i + 20); let q = 0; for (let k = a; k <= b; k++) q += A[k]; return q / (b - a + 1); });
+    // density over the whole 1 ns NPT run (1 ps block means), smoothed with a ~14 ps running mean
+    const TT = M.thermo_t, TEND = M.t_end, SHOWN = (NF - 1) * M.dt;   // SHOWN = length of the molecule movie (ps)
+    const SR = M.thermo_rho.map((_, i, A) => { const a = Math.max(0, i - 7), b = Math.min(A.length - 1, i + 7); let q = 0; for (let k = a; k <= b; k++) q += A[k]; return q / (b - a + 1); });
     const lo = Math.min(Math.min(...SR), M.rho_exp) - 0.02, hi = Math.max(Math.max(...SR), M.rho_exp) + 0.02;
     function draw(c, W, H, t) {
-      const SIMT = new URLSearchParams(location.search).get('simt'), tl = SIMT !== null ? +SIMT : t % T_CYC, ff = Math.min(NF - 1.001, tl * FPS), f0 = Math.floor(ff), a = ff - f0, tps = M.t0 + ff * M.dt;
+      const SIMT = new URLSearchParams(location.search).get('simt'), tl = SIMT !== null ? +SIMT : t % T_CYC, ff = Math.min(NF - 1.001, tl * FPS), f0 = Math.floor(ff), a = ff - f0, tShow = TEND * cl(tl / T_PLAY);   // the density curve is drawn over the full run while the movie plays its first 24 ps
       const L = M.L[f0] + (M.L[f0 + 1] - M.L[f0]) * a;
       view.yaw += drag ? 0 : 0.004;
       const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch), R = M.range;
@@ -66,13 +65,18 @@
       c.globalAlpha = 1;
       // density trace over the played window
       const gx = W * (sm ? 0.62 : 0.64), gw = W * (sm ? 0.34 : 0.32), gy = H * 0.3, gh = H * 0.46, fs = sm ? 13 : 17;
-      const Y2 = v => gy + gh - (v - lo) / (hi - lo) * gh, X2 = u => gx + (u - M.t0) / (T1 - M.t0) * gw;
+      const Y2 = v => gy + gh - (v - lo) / (hi - lo) * gh, X2 = u => gx + u / TEND * gw;
       seglin(c, gx, gy, gx, gy + gh, '#6b7a90', 1); seglin(c, gx, gy + gh, gx + gw, gy + gh, '#6b7a90', 1);
+      c.fillStyle = 'rgba(255,167,99,.16)'; c.fillRect(gx, gy, X2(SHOWN) - gx, gh);   // the part of the run shown in the movie
       seglin(c, gx, Y2(M.rho_exp), gx + gw, Y2(M.rho_exp), '#dfe7f3', 1.3, [5, 4]);
-      txt(c, 'density', gx, gy - 12, { size: fs, col: '#aebbd0' });
+      txt(c, sm ? 'g/cm³' : 'density (g/cm³)', gx - (sm ? 6 : 0), gy - 12, { size: fs, col: '#aebbd0' });
+      // ticks: real density values (g/cm³) and NPT time since the end of the 5 ps NVT stage (ps)
+      for (let v = Math.ceil(lo / 0.02) * 0.02; v <= hi; v += 0.02) { const y = Y2(v); seglin(c, gx - 4, y, gx, y, '#6b7a90', 1); txt(c, v.toFixed(2), gx - 8, y + fs * 0.35, { size: fs, col: '#aebbd0', align: 'right' }); }
+      [0, 500, 1000].forEach(u => { const x = X2(Math.min(u, TEND)); seglin(c, x, gy + gh, x, gy + gh + 4, '#6b7a90', 1); txt(c, String(u), x, gy + gh + fs + 6, { size: fs, col: '#aebbd0', align: u === 0 ? 'left' : u === 1000 ? 'right' : 'center' }); });
+      txt(c, 'NPT time (ps)', gx + gw / 2, gy + gh + 2 * fs + 12, { size: fs, col: '#aebbd0', align: 'center' });
       txt(c, 'experiment', gx + gw, gy - 12, { size: fs, col: '#dfe7f3', align: 'right' });
       c.beginPath(); TT.forEach((u, i) => { const x = X2(u), y = Y2(SR[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = 'rgba(160,185,220,.45)'; c.lineWidth = 2; c.stroke();
-      c.beginPath(); let st = false, last = null; TT.forEach((u, i) => { if (u > tps) return; const x = X2(u), y = Y2(SR[i]); st ? c.lineTo(x, y) : c.moveTo(x, y); st = true; last = [x, y]; }); c.strokeStyle = C.chi; c.lineWidth = 3; c.stroke();
+      c.beginPath(); let st = false, last = null; TT.forEach((u, i) => { if (u > tShow) return; const x = X2(u), y = Y2(SR[i]); st ? c.lineTo(x, y) : c.moveTo(x, y); st = true; last = [x, y]; }); c.strokeStyle = C.chi; c.lineWidth = 3; c.stroke();
       if (last) disc(c, last[0], last[1], 5.5, C.chi, '#fff');
       // final prediction, only at the end of the run
       const fin = tl > T_PLAY - 0.2;
