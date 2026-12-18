@@ -5,7 +5,7 @@
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = x => { x = cl(x); return x * x * (3 - 2 * x); };
   const lerp = (a, b, t) => a + (b - a) * t;
-  const INK = '#52514e';
+  const INK = '#34332f';
 
   // ------------------------------------------------------------ helpers
   // run a canvas animation only while it is on screen
@@ -38,7 +38,7 @@
   }
   const disc = (c, x, y, r, col, st) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); c.lineWidth = 1; c.strokeStyle = st || 'rgba(0,0,0,.4)'; c.stroke(); };
   const seglin = (c, x1, y1, x2, y2, col, w, dash) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col || '#8a8880'; c.lineWidth = w || 2; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
-  const txt = (c, s, x, y, o) => { o = o || {}; c.font = (o.bold ? '600 ' : '') + (o.size || 11) + 'px Noto Sans, sans-serif'; c.fillStyle = o.col || INK; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic'; c.fillText(s, x, y); };
+  const txt = (c, s, x, y, o) => { o = o || {}; c.font = (o.bold ? '600 ' : '') + (o.size || 17) + 'px Noto Sans, sans-serif'; c.fillStyle = o.col || INK; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic'; c.fillText(s, x, y); };
   const EL = { C: '#6a6862', O: '#e0483a', H: DARK ? '#0a0a0b' : '#f6f6f4',  /* canvases are CSS-inverted in dark mode, so draw H near-black to show white */ N: '#3a64d8', M: '#b8b4a8', S: '#e8c040', X: '#f58231' };
   const rad = { C: 8, O: 8.5, H: 5, N: 8, M: 10, S: 9, X: 8 };
   // draw a list of 3D atoms [x,y,z,el] + bonds [i,j], projected, depth sorted
@@ -68,13 +68,13 @@
   // ------------------------------------------------------------ OMol25 leaderboard
   (function omol() {
     const M = [
-      { k: 'chi', n: chiLabel, c: C.chi, chi: 1 }, { k: 'umam', n: 'UMA-M-1.1', c: '#2a6fc4' }, { k: 'umas', n: 'UMA-S-1.2', c: '#7cb0e8' },
-      { k: 'esen', n: 'eSEN-md-d', c: '#173f78', gap: 1 }, { k: 'allsc', n: 'AllScAIP', c: '#d1443f' }, { k: 'gem', n: 'GemNet-OC', c: '#76B900' },
-      { k: 'pet', n: 'PET-OMol-L', c: '#7047ad' }, { k: 'mace', n: 'MACE-POLAR-L', c: '#9a9992' },
+      { k: 'chi', n: chiLabel + ' Teacher', c: '#b4520a', chi: 1 }, { k: 'chiL', n: chiLabel + ' L', c: '#d9691a', chi: 1 }, { k: 'chiM', n: chiLabel + ' M', c: '#f58231', chi: 1 }, { k: 'chiS', n: chiLabel + ' S', c: '#fdb27a', chi: 1 }, { k: 'umam', n: 'UMA-M-1.1', c: '#2a6fc4' }, { k: 'umas', n: 'UMA-S-1.2', c: '#7cb0e8' },
+      { k: 'esen', n: 'eSEN-md-d', c: '#173f78', gap: 1 }, { k: 'allsc', n: 'AllScAIP-md-d', c: '#d1443f' }, { k: 'gem', n: 'GemNet-OC', c: '#76B900' },
+      { k: 'pet', n: 'PET-OMol-L', c: '#7047ad' }, { k: 'mace', n: 'MACE-POLAR-L', c: '#9a9992' }, { k: 'orb', n: 'OrbMol-v4', c: '#b8468f' },
     ];
     // energy MAE [meV]; order: conformers, protonation, ligand strain, IE/EA, spin gap, distance scaling, ligand pocket
     const R = {
-      chi: [3.4, 17.8, 4.0, 103.1, 138.0, 40.1, 15.9], umam: [2.53, 18.46, 2.96, 136.39, 335.06, 138.09, 76.78], umas: [3.74, 18.91, 4.36, 176.94, 246.57, 32.17, 66.60],
+      chi: [3.078, 9.18, 3.777, 102.5, 137.7, 13.4, 15.8], chiL: [4.959, 13.26, 4.511, 116.0, 156.2, 17.4, 22.4], chiM: [7.118, 17.50, 6.276, 147.1, 192.4, 21.8, 40.5], chiS: [8.770, 25.31, 8.234, 181.7, 241.8, 29.1, 82.3], orb: [3.33, 7.01, 3.97, 147.7, 192.5, 6.86, 14.66], umam: [2.53, 18.46, 2.96, 136.39, 335.06, 138.09, 76.78], umas: [3.74, 18.91, 4.36, 176.94, 246.57, 32.17, 66.60],
       esen: [3.57, 14.99, 3.11, 145.78, 303.88, 109.77, 64.25], allsc: [4.98, 16.10, 4.15, 143.04, 350.83, 10.08, 29.50], gem: [12.05, 31.64, 8.38, 177.46, 373.83, 77.07, 19.37],
       pet: [3.98, 20.51, 3.53, 177.75, 220.04, 263.85, 186.67], mace: [9.23, 29.05, 9.11, 318.84, 446.62, 17.91, 163.67],
     };
@@ -107,15 +107,15 @@
       mol(c, A, [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [2, 6]], cx, cy, s);
       const e = 0.5 + 0.5 * Math.cos(3 * phi - 0.3), x = W * 0.86;
       seglin(c, x, H * 0.85, x, H * 0.15, '#cfcbc0', 6); seglin(c, x, H * 0.85, x, lerp(H * 0.85, H * 0.15, e), C.chi, 6);
-      txt(c, 'ΔE', x, H * 0.1, { align: 'center', size: 11 }); txt(c, 'conformer', W * 0.4, H * 0.95, { align: 'center', size: 11 });
+      txt(c, 'ΔE', x, H * 0.1, { align: 'center', size: 17 }); 
     }
     function aProton(c, W, H, t) {
       const u = (t % 5) / 5, s = ease(cl((u - .1) / .35)) * (u < .6 ? 1 : 1 - ease(cl((u - .7) / .25)));
       const cx = W * 0.4, cy = H * 0.62, S = Math.min(W * 0.12, 34);
       mol(c, [[-1, 0, 0, 'C'], [0, .3, 0, 'N'], [1, 0, 0, 'C'], [0, 1, 0, 'H']], [[0, 1], [1, 2], [1, 3]], cx, cy, S, 1).forEach(() => 0);
       const hx = lerp(W * 0.8, cx, s), hy = lerp(H * 0.2, cy - S * 1.35, s) + Math.sin(s * Math.PI) * -14;
-      disc(c, hx, hy, 7, '#cfe0ff', '#3a64d8'); txt(c, '+', hx, hy + 4, { align: 'center', size: 12, bold: 1, col: '#3a64d8' });
-      txt(c, s > .95 ? 'protonated' : 'H⁺ approaches', W * 0.4, H * 0.95, { align: 'center', size: 11 });
+      disc(c, hx, hy, 7, '#cfe0ff', '#3a64d8'); txt(c, '+', hx, hy + 4, { align: 'center', size: 17, bold: 1, col: '#3a64d8' });
+      
     }
     function aStrain(c, W, H, t) {
       const f = 0.5 + 0.5 * Math.sin(t * 1.2), cx = W * 0.5, cy = H * 0.5, R = Math.min(H * 0.34, 38);
@@ -123,7 +123,7 @@
       c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.strokeStyle = '#8a8880'; c.lineWidth = 2.4; c.stroke();
       pts.forEach(p => disc(c, p[0], p[1], 7, EL.C));
       c.globalAlpha = 0.25 + 0.75 * f; disc(c, cx, cy, 10, EL.M); pts.forEach(p => seglin(c, cx, cy, p[0], p[1], 'rgba(120,110,90,.5)', 1.2, [3, 3])); c.globalAlpha = 1;
-      txt(c, f < .5 ? 'relaxed ligand' : 'strained by the metal', cx, H * 0.95, { align: 'center', size: 11 });
+      
     }
     function aIE(c, W, H, t) {
       const u = (t % 6) / 6, cx = W * 0.5, cy = H * 0.48, ph = u < .5 ? 'ie' : 'ea';
@@ -134,7 +134,7 @@
         if (i === 2 && ph === 'ea') { const s = ease(cl((u - .55) / .3)); const x0 = W * 0.08, y0 = H * 0.2; x = lerp(x0, x, s); y = lerp(y0, y, s); al = ease(cl((u - .5) / .1)); }
         c.globalAlpha = al; disc(c, x, y, 5, '#8fb4ff', '#3a64d8'); c.globalAlpha = 1;
       }
-      txt(c, ph === 'ie' ? 'IE: remove an electron' : 'EA: add an electron', cx, H * 0.95, { align: 'center', size: 11 });
+      
     }
     function aSpin(c, W, H, t) {
       const u = (t % 4) / 4, f = ease(cl((u - .1) / .4)) * (u < .6 ? 1 : 1 - ease(cl((u - .7) / .25)));  // 0 = triplet, 1 = singlet
@@ -144,8 +144,8 @@
       c.globalAlpha = 0.35 + 0.65 * (1 - f); seglin(c, cx - 30, hi, cx + 30, hi, '#8a8880', 2); c.globalAlpha = 1;
       arrow(cx - 10, lo - 2, 1, C.chiDeep);
       arrow(lerp(cx, cx + 10, f), lerp(hi, lo, f) - 2 + (f > .5 ? 0 : 0), Math.cos(f * Math.PI), '#3a64d8');
-      seglin(c, W * 0.78, lo, W * 0.78, hi, '#b8b4a8', 1.2, [3, 3]); txt(c, 'ΔE', W * 0.84, (lo + hi) / 2 + 4, { size: 12, bold: 1, col: C.chiDeep });
-      txt(c, f < .5 ? 'triplet (spins parallel)' : 'singlet (spins paired)', W * 0.5, H * 0.95, { align: 'center', size: 11 });
+      seglin(c, W * 0.78, lo, W * 0.78, hi, '#b8b4a8', 1.2, [3, 3]); txt(c, 'ΔE', W * 0.84, (lo + hi) / 2 + 4, { size: 17, bold: 1, col: C.chiDeep });
+      
     }
     function aDist(c, W, H, t) {
       const r = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.9)), S = Math.min(W * 0.1, 30), cy = H * 0.5;
@@ -153,7 +153,7 @@
       for (let k = 1; k <= 3; k++) { c.beginPath(); c.arc(xa, cy, k * W * 0.13, -0.9, 0.9); c.strokeStyle = 'rgba(245,130,49,' + (0.35 / k) + ')'; c.lineWidth = 1.5; c.stroke(); }
       mol(c, [[-.5, -.4, 0, 'O'], [.5, -.4, 0, 'H'], [-1.5, -.4, 0, 'H']].map(a => [a[0] * .55, a[1] * .8, a[2], a[3]]), [[0, 1], [0, 2]], xa, cy, S);
       mol(c, [[0, 0, 0, 'C'], [.9, .5, 0, 'O'], [-.9, .5, 0, 'O']].map(a => [a[0] * .8, a[1] * .8, a[2], a[3]]), [[0, 1], [0, 2]], xb, cy, S);
-      seglin(c, xa + 16, H * 0.82, xb - 16, H * 0.82, '#8a8880', 1.2, [3, 3]); txt(c, 'r', W * 0.5, H * 0.78, { align: 'center', size: 12, bold: 1 });
+      seglin(c, xa + 16, H * 0.82, xb - 16, H * 0.82, '#8a8880', 1.2, [3, 3]); txt(c, 'r', W * 0.5, H * 0.78, { align: 'center', size: 17, bold: 1 });
     }
     function aPocket(c, W, H, t) {
       const u = (t % 5) / 5, s = ease(cl(u / .45)) * (u < .7 ? 1 : 1 - ease(cl((u - .75) / .25))), px = W * 0.66, py = H * 0.5;
@@ -161,7 +161,7 @@
       const lx = lerp(W * 0.12, px - 6, s), ly = py + Math.sin(t * 5) * 1.5 * (1 - s);
       if (s > .95) { const g = c.createRadialGradient(lx, ly, 2, lx, ly, 34); g.addColorStop(0, 'rgba(245,130,49,.5)'); g.addColorStop(1, 'rgba(245,130,49,0)'); c.fillStyle = g; c.fillRect(lx - 34, ly - 34, 68, 68); }
       mol(c, [[-.6, .3, 0, 'C'], [.4, .4, 0, 'N'], [.1, -.6, 0, 'O']].map(a => [a[0] * .8, a[1] * .8, a[2], a[3]]), [[0, 1], [0, 2]], lx, ly, 28);
-      txt(c, s > .95 ? 'bound' : 'ligand + pocket', W * 0.5, H * 0.95, { align: 'center', size: 11 });
+      
     }
     window.__anim = { aConf, aProton, aStrain, aIE, aSpin, aDist, aPocket };
   })();
@@ -185,6 +185,38 @@
       { p: 'ar', title: 'Adsorption energy', sub: 'How strongly a molecule binds to a surface (eV).', anim: aAds },
     ].map(t => Object.assign(t, { v: val(t.p), fmt: g }));
     buildCards('mat-grid', T, M);
+    // ---- experiment tab (median absolute error vs experiment)
+    const valE = p => Object.fromEntries(M.map(m => [m.k, X.matcalc_expt[m.k][p]]));
+    const TE = [
+      { p: 'dHf', title: 'Formation enthalpy', sub: 'Heat released forming the crystal from its elements (meV/atom).', anim: aForm },
+      { p: 'a', title: 'Lattice parameter', sub: 'Spacing between atoms in the crystal (Å).', anim: aLatt },
+      { p: 'Ke', title: 'Bulk modulus', sub: 'Resistance to being squeezed (GPa).', anim: aBulk },
+      { p: 'Ge', title: 'Shear modulus', sub: 'Resistance to being sheared (GPa).', anim: aShear },
+      { p: 'aVe', title: 'Thermal expansion', sub: 'How much the crystal swells when heated (ppm/K).', anim: aExp },
+      { p: 'KTe', title: 'Isothermal bulk modulus', sub: 'Squeeze resistance at fixed temperature (GPa).', anim: aBulk },
+      { p: 'gam', title: 'Grüneisen parameter', sub: 'How vibration frequencies change with volume.', anim: aGru },
+      { p: 'kape', title: 'Thermal conductivity', sub: 'How well the crystal carries heat (log₁₀ W/m/K).', anim: aKappa },
+    ].map(t => Object.assign(t, { v: valE(t.p), fmt: g }));
+    buildCards('mat-grid2', TE, M);
+    function lattDraw(c, W, H, sxf, shear, heat, t, vib) {
+      const sx = W * 0.12 * sxf, cx = W * 0.5, cy = H * 0.5;
+      for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) {
+        const jx = vib * Math.sin(t * 9 + i * 2 + j * 3), jy = vib * Math.cos(t * 8 + i * 3 - j);
+        const x = cx + i * sx + shear * j * sx + jx, y = cy + j * sx * 0.9 + jy;
+        disc(c, x, y, 9, heat ? '#f0a27a' : ((i + j) % 2 ? '#7aa7e8' : '#f0a27a'));
+      }
+    }
+    function aLatt(c, W, H, t) {
+      const f = 1 + 0.12 * Math.sin(t * 1.4), sx = W * 0.12 * f; lattDraw(c, W, H, f, 0, 0, t, 0);
+      seglin(c, W * 0.5 - sx, H * 0.86, W * 0.5, H * 0.86, C.chi, 2); seglin(c, W * 0.5 - sx, H * 0.82, W * 0.5 - sx, H * 0.9, C.chi, 2); seglin(c, W * 0.5, H * 0.82, W * 0.5, H * 0.9, C.chi, 2);
+    }
+    function aBulk(c, W, H, t) {
+      const f = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 1.6)); lattDraw(c, W, H, f, 0, 0, t, 0);
+      [[0.1, 0.5, 1, 0], [0.9, 0.5, -1, 0], [0.5, 0.1, 0, 1], [0.5, 0.9, 0, -1]].forEach(a => { const x = W * a[0], y = H * a[1], l = 14; seglin(c, x, y, x + a[2] * l, y + a[3] * l, C.chi, 2.5); });
+    }
+    function aShear(c, W, H, t) { lattDraw(c, W, H, 1, 0.5 * Math.sin(t * 1.5), 0, t, 0); seglin(c, W * 0.1, H * 0.12, W * 0.9, H * 0.12, C.chi, 2.5); seglin(c, W * 0.1, H * 0.88, W * 0.9, H * 0.88, '#b8b4a8', 2.5); }
+    function aExp(c, W, H, t) { const h = 0.5 + 0.5 * Math.sin(t * 1.2); lattDraw(c, W, H, 0.9 + 0.2 * h, 0, 1, t, 1 + 3 * h); }
+    function aGru(c, W, H, t) { const f = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 1.4)); lattDraw(c, W, H, f, 0, 0, t, 2.5 * (1 / f)); }
 
     function aForm(c, W, H, t) {
       const u = (t % 5) / 5, s = ease(cl((u - .1) / .5)), A = lat(5, 3), sx = W * 0.12, ox = W * 0.5 - 2 * sx, oy = H * 0.5 - sx;
@@ -195,7 +227,7 @@
         disc(c, x, y, 9, (a[0] + a[1]) % 2 ? '#7aa7e8' : '#f0a27a');
       });
       if (s > .95) { c.fillStyle = 'rgba(245,130,49,' + 0.12 * Math.sin(Math.min(1, (u - .6) * 4) * Math.PI) + ')'; c.fillRect(0, 0, W, H); }
-      txt(c, s < .5 ? 'separate elements' : 'crystal', W * 0.5, H * 0.96, { align: 'center', size: 11 });
+      
     }
     function aFinger(c, W, H, t) {
       const A = lat(5, 3), sx = W * 0.12, ox = W * 0.5 - 2 * sx, oy = H * 0.5 - sx, d = 6 + 6 * Math.sin(t * 1.3);
@@ -203,13 +235,13 @@
         const x = ox + a[0] * sx, y = oy + a[1] * sx, dx = d * Math.sin(k * 1.7 + t * .4), dy = d * Math.cos(k * 2.3 + t * .3);
         seglin(c, x, y, x + dx, y + dy, C.chi, 1.5); disc(c, x, y, 7, '#cfcbc0'); c.beginPath(); c.arc(x + dx, y + dy, 7, 0, TAU); c.strokeStyle = C.chiDeep; c.lineWidth = 2; c.stroke();
       });
-      txt(c, 'reference ○ predicted', W * 0.5, H * 0.96, { align: 'center', size: 11 });
+      
     }
     function aHeat(c, W, H, t) {
       const T0 = 0.5 + 0.5 * Math.sin(t * 0.8), A = lat(5, 3), sx = W * 0.11, ox = W * 0.46 - 2 * sx, oy = H * 0.5 - sx, amp = 1.5 + 9 * T0;
       A.forEach((a, k) => disc(c, ox + a[0] * sx + amp * Math.sin(t * 9 + k * 1.9), oy + a[1] * sx + amp * Math.cos(t * 8 + k * 2.7), 8, '#' + ['e8a08a', 'e0846a'][0]));
       const x = W * 0.9; seglin(c, x, H * 0.85, x, H * 0.15, '#dcd8cc', 8); seglin(c, x, H * 0.85, x, lerp(H * 0.85, H * 0.15, T0), T0 > .5 ? '#d44a2a' : '#5a82d6', 8);
-      txt(c, 'T', x, H * 0.1, { align: 'center', size: 11 });
+      txt(c, 'T', x, H * 0.1, { align: 'center', size: 17 });
     }
     function aKappa(c, W, H, t) {
       const n = 14, y = H * 0.5, x0 = W * 0.08, dx = (W * 0.84) / (n - 1), pos = ((t * 0.35) % 1.4 - 0.2) * n;
@@ -218,7 +250,7 @@
         const env = Math.exp(-Math.pow((i - pos) / 2.2, 2)), a = 11 * env * Math.sin(i * 1.6 - t * 12);
         disc(c, x0 + i * dx, y + r * H * 0.2 + a * (r === 0 ? 1 : .6), 5.5, '#c9c5ba');
       }
-      txt(c, 'hot', 10, H * 0.12, { size: 11, col: '#c4452a' }); txt(c, 'cold', W - 10, H * 0.12, { size: 11, col: '#3a64d8', align: 'right' }); txt(c, 'heat carried by vibrations', W * 0.5, H * 0.96, { align: 'center', size: 11 });
+      txt(c, 'hot', 10, H * 0.12, { size: 17, col: '#c4452a' }); txt(c, 'cold', W - 10, H * 0.12, { size: 17, col: '#3a64d8', align: 'right' }); 
     }
     function aAds(c, W, H, t) {
       const u = (t % 5) / 5, s = ease(cl(u / .4)), back = u > .75 ? ease(cl((u - .75) / .25)) : 0, ys = H * 0.72;
@@ -226,7 +258,7 @@
       const y = lerp(H * 0.12, ys - 22, s * (1 - back)), x = W * 0.5 + Math.sin(t * 3) * 3 * (1 - s);
       if (s > .9 && back === 0) { const gg = c.createRadialGradient(x, y, 2, x, y, 36); gg.addColorStop(0, 'rgba(245,130,49,.45)'); gg.addColorStop(1, 'rgba(245,130,49,0)'); c.fillStyle = gg; c.fillRect(x - 36, y - 36, 72, 72); }
       mol(c, [[0, 0, 0, 'C'], [0, .9, 0, 'O']], [[0, 1]], x, y + 8, 22);
-      txt(c, s > .9 && !back ? 'adsorbed' : 'molecule meets surface', W * 0.5, H * 0.96, { align: 'center', size: 11 });
+      
     }
   }).catch(e => console.warn('extra.json', e));
 
@@ -236,7 +268,7 @@
     const card = $('#mfu'), U = '#4f8fd6', G = (t, rows) => ({ t, rows });
     const groups = [
       G('Training', [[chiLabel + ' (direct forces)', 35, C.chi, 1], [chiLabel + ' (gradient forces)', 32, C.chi, 1], ['UMA-S-1.2.1 (gradient forces)', 0.7, U, 0]]),
-      G('Inference (gradient forces)', [[chiLabel + ' (bf16)', 39, C.chi, 1], [chiLabel + ' (fp32)', 17, C.chi, 1], ['UMA-S-1.2.1 (Nitro, bf16)', 7.1, U, 0], ['UMA-S-1.2.1 (fp32)', 1.9, U, 0]]),
+      G('Inference (gradient forces)', [[chiLabel, 39, C.chi, 1], [chiLabel + ' (high precision)', 17, C.chi, 1], ['UMA-S-1.2.1 (Nitro, 12/16/26)', 7.1, U, 0], ['UMA-S-1.2.1 (high precision)', 1.9, U, 0]]),
     ];
     $('.mfu-bars', card).innerHTML = groups.map(g => '<div class="mfu-g">' + g.t + '</div>' + g.rows.map(r => '<div class="brow' + (r[3] ? ' chi' : '') + '"><span class="nm">' + r[0] + '</span><span class="trk"><i style="--w:' + (100 * r[1] / 45).toFixed(1) + '%;background:' + r[2] + '55;border-color:' + r[2] + '"></i></span><span class="vl">' + r[1] + ' %</span></div>').join('')).join('');
     reveal(card, () => card.classList.add('rev'), 0.4);
@@ -245,11 +277,16 @@
   // ------------------------------------------------------------ link buttons (placeholders)
   (function links() {
     ['paper', 'code', 'weights'].forEach(k => $('#lnk-' + k).addEventListener('click', e => e.preventDefault()));
-    const BIB = '@article{chi0,\n  title={$\\chi_0$: ...},\n  author={Authors},\n  journal={arXiv preprint},\n  year={2026}\n}';
+    const BIB = () => $('#bib-text').textContent;
     const b = $('#lnk-cite');
     b.addEventListener('click', () => {
       const done = () => { const t = b.innerHTML; b.innerHTML = '&#10003; Copied!'; setTimeout(() => { b.innerHTML = t; }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(BIB).then(done, done); else done();
+      if (navigator.clipboard) navigator.clipboard.writeText(BIB()).then(done, done); else done();
+    });
+    const bc = $('#bib-copy');
+    bc.addEventListener('click', () => {
+      const done = () => { const t = bc.innerHTML; bc.innerHTML = '&#10003; Copied!'; setTimeout(() => { bc.innerHTML = t; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(BIB()).then(done, done); else done();
     });
   })();
 

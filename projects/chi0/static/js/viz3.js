@@ -26,8 +26,8 @@
         Plotly.react('sweep-plot', T, baseLayout({ xaxis: axis('Training steps (thousands)', { type: 'log', range: [LX, HX], tickvals: [1, 10, 100, 1000, 10000], tickformat: '~g' }),
           yaxis: axis('Error / target', { type: 'log', range: [Math.log10(0.2), Math.log10(80)], tickvals: [0.3, 1, 3, 10, 30], tickformat: '~g' }),
           showlegend: false, margin: { l: 62, r: 10, t: 10, b: 50 },
-          annotations: [{ x: Math.log10(1.3), y: Math.log10(1.25), xref: 'x', yref: 'y', text: 'Target', showarrow: false, xanchor: 'left', font: { size: 12, color: '#444' } },
-            ...(pe > 0.3 ? [{ x: Math.log10(300), y: Math.log10(22), xref: 'x', yref: 'y', text: 'Power-law fit', showarrow: false, xanchor: 'left', font: { size: 12, color: '#555' } }] : [])] }), CFG);
+          annotations: [{ x: Math.log10(1.3), y: Math.log10(1.25), xref: 'x', yref: 'y', text: 'Target', showarrow: false, xanchor: 'left', font: { size: 17, color: '#444' } },
+            ...(pe > 0.3 ? [{ x: Math.log10(300), y: Math.log10(22), xref: 'x', yref: 'y', text: 'Power-law fit', showarrow: false, xanchor: 'left', font: { size: 17, color: '#555' } }] : [])] }), CFG);
       }
       build(0.01); reveal($('#sweep-plot'), () => progressive(3400, build), 0.4);
       // sampling bars
@@ -53,8 +53,8 @@
           T.push({ x: r.pts.map(p => p[0]), y: r.pts.map(p => p[1]), mode: 'markers', marker: { color: c, size: 7, line: { color: C.bg, width: 1 } }, showlegend: false, legendgroup: lab(r.C), hovertemplate: lab(r.C) + ' FLOPs<br>%{x:.0f}M params<br>loss %{y:.3f}<extra></extra>' });
           T.push({ x: [r.nopt], y: [r.lmin], mode: 'markers', marker: { symbol: 'circle-open', size: 12, color: C.ink, line: { width: 2 } }, showlegend: false, hovertemplate: 'optimum: %{x:.0f}M params<extra></extra>' });
         });
-        Plotly.react('iso-plot', T, baseLayout({ xaxis: axis('Parameters (millions)', { type: 'log', tickvals: [50, 100, 200, 500, 1000], tickformat: '~g', range: [Math.log10(60), Math.log10(1000)] }),
-          yaxis: axis('Evaluation loss', { type: 'log', tickvals: [0.3, 0.4, 0.5, 0.7, 1.0], tickformat: '~g' }), legend: { x: 0.02, y: 0.02, yanchor: 'bottom', font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' }, margin: { l: 60, r: 10, t: 10, b: 50 }, }), CFG);
+        Plotly.react('iso-plot', T, baseLayout({ xaxis: axis('Parameters (millions)', { type: 'log', tickvals: [50, 100, 200, 500, 1000, 2000], tickformat: '~g', range: [Math.log10(45), Math.log10(3600)] }),
+          yaxis: axis('Evaluation loss', { type: 'log', tickvals: [0.5, 0.6, 0.7, 0.8, 1.0], tickformat: '~g', range: [Math.log10(0.46), Math.log10(1.12)] }), legend: { x: 0.02, y: 0.02, yanchor: 'bottom', font: { size: 17 }, bgcolor: 'rgba(0,0,0,0)' }, margin: { l: 60, r: 10, t: 10, b: 50 }, }), CFG);
         // N_opt vs compute
         const kk = Math.min(n, Math.ceil(f * n * 1.15 - 1e-9)), V = [];
         V.push({ x: iso.slice(0, kk).map(r => r.C), y: iso.slice(0, kk).map(r => r.nopt), mode: 'markers', name: 'row optimum', marker: { color: C.chi, size: 10, line: { color: C.chiDeep, width: 1.5 } },
@@ -62,13 +62,13 @@
         if (f > 0.8) {
           const g = Math.min(1, (f - 0.8) / 0.2), cs = [3e19, 3e19 * Math.pow(3e22 / 3e19, g)], xs = []; for (let i = 0; i <= 30; i++) xs.push(Math.pow(10, lerp(Math.log10(2e19), Math.log10(3e19) + g * (Math.log10(3e22) - Math.log10(3e19)), i / 30)));
           V.push({ x: xs, y: xs.map(fitN), mode: 'lines', name: 'power-law fit, N ∝ C^' + slope.toFixed(2), line: { color: C.ink, width: 2, dash: 'dash' }, hoverinfo: 'skip' });
-          if (g > 0.999) V.push({ x: [3e22], y: [ex.N_opt_B * 1000], mode: 'markers+text', name: '3×10²² FLOPs target', text: ['  ≈ ' + ex.N_opt_B + ' B parameters'], textposition: 'middle right', textfont: { color: C.chiText, size: 13 }, marker: { symbol: 'star', size: 16, color: C.chi, line: { color: C.chiDeep, width: 1.5 } }, hovertemplate: 'extrapolated N_opt ≈ %{y:.0f}M<extra></extra>' });
+          if (g > 0.999) V.push({ x: [3e22], y: [ex.N_opt_B * 1000], mode: 'markers+text', name: '3×10²² FLOPs target', text: ['  ≈ ' + ex.N_opt_B + ' B parameters'], textposition: 'middle right', textfont: { color: C.chiText, size: 17 }, marker: { symbol: 'star', size: 16, color: C.chi, line: { color: C.chiDeep, width: 1.5 } }, hovertemplate: 'extrapolated N_opt ≈ %{y:.0f}M<extra></extra>' });
         }
         Plotly.react('nopt-plot', V, baseLayout({ xaxis: axis('Compute (FLOPs)', { type: 'log', range: [Math.log10(1.5e19), Math.log10(2e23)], tickmode: 'array', tickvals: [1e19, 1e20, 1e21, 1e22, 1e23], ticktext: ['10¹⁹', '10²⁰', '10²¹', '10²²', '10²³'] }), yaxis: axis('Optimal parameters (millions)', { type: 'log', range: [Math.log10(100), Math.log10(4000)], tickvals: [100, 200, 500, 1000, 2000], tickformat: '~g' }),
-          legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }, margin: { l: 60, r: 10, t: 10, b: 50 } }), CFG);
+          legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 17 } }, margin: { l: 60, r: 10, t: 10, b: 50 } }), CFG);
       }
       const run = () => progressive(3600, build); build(0.01);
-      reveal($('#iso-plot'), run, 0.4); $('#sc-replay').addEventListener('click', run);
+      reveal($('#iso-plot'), () => { const again = () => { run(); setTimeout(again, 3600 + 3000); }; again(); }, 0.4);
     })();
 
     // ============================================================ 3. learned attention
@@ -77,7 +77,7 @@
       const cen = A.pos.reduce((s, p) => [s[0] + p[0] / N, s[1] + p[1] / N, s[2] + p[2] / N], [0, 0, 0]);
       const P = A.pos.map(p => [p[0] - cen[0], p[1] - cen[1], p[2] - cen[2]]), ext = Math.max(...P.map(p => Math.hypot(...p)));
       const view = { yaw: 0.5, pitch: 0.35 }; let drag = null, t0 = 0, changed = performance.now(), spin = true;
-      const mode = seg('at-mode', () => { changed = performance.now(); upd(); }), heads = seg('at-heads', () => { changed = performance.now(); upd(); });
+      const mode = () => 'att', heads = () => 'long';
       const lay = $('#at-layer'); lay.addEventListener('input', () => { $('#at-layer-v').textContent = lay.value; changed = performance.now(); upd(); });
       cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; spin = false; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointerup', () => { drag = null; });
       cv.addEventListener('pointermove', e => { if (!drag) return; view.yaw += (e.clientX - drag[0]) * 0.01; view.pitch = cl(view.pitch + (e.clientY - drag[1]) * 0.01, -1.5, 1.5); drag = [e.clientX, e.clientY]; });
@@ -108,7 +108,7 @@
           if (j === ctr) { disc(c, p[0], p[1], 11, C.chi, '#fff'); return; }
           const d = (p[2] + ext) / (2 * ext), el = A.z[j]; c.globalAlpha = 0.55 + 0.45 * d; disc(c, p[0], p[1], el === 1 ? 3.6 : 6.5, el === 1 ? '#e8ecf4' : el === 8 ? '#e0483a' : el === 7 ? '#5b82e8' : '#9aa3b2'); c.globalAlpha = 1;
         });
-        txt(c, mode() === 'graph' ? 'graph model: edges only inside a fixed radius' : 'χ₀: every atom attends to every atom', 14, H - 14, { size: 12, col: '#cfd8e6' });
+        
       });
       // right-hand plots
       const L20 = [...Array(20)].map((_, i) => i + 1);
@@ -116,12 +116,12 @@
         { x: L20, y: A.cut_long, mode: 'lines+markers', name: 'long-range heads', line: { color: C.chi, width: 2 }, marker: { color: C.chi, size: 7 } },
         { x: L20, y: A.cut_local, mode: 'lines+markers', name: 'local heads', line: { color: '#8a8880', width: 2 }, marker: { color: '#8a8880', size: 7 } },
         { x: [0.5, 20.5], y: [30, 30], mode: 'lines', line: { color: C.chi, dash: 'dot', width: 1 }, showlegend: false, hoverinfo: 'skip' }, { x: [0.5, 20.5], y: [6, 6], mode: 'lines', line: { color: '#8a8880', dash: 'dot', width: 1 }, showlegend: false, hoverinfo: 'skip' }],
-        baseLayout({ xaxis: axis('Layer', { range: [0.5, 20.5], dtick: 2 }), yaxis: axis('Learned cutoff (Å)', { type: 'log', range: [Math.log10(2.5), Math.log10(45)], tickvals: [3, 6, 10, 30], tickformat: '~g' }), legend: { orientation: 'h', y: 1.25, font: { size: 11 } }, margin: { l: 62, r: 8, t: 22, b: 50 } }), CFG);
+        baseLayout({ xaxis: axis('Layer', { range: [0.5, 20.5], dtick: 2 }), yaxis: axis('Learned cutoff (Å)', { type: 'log', range: [Math.log10(2.5), Math.log10(45)], tickvals: [3, 6, 10, 30], tickformat: '~g' }), legend: { orientation: 'h', y: 1.25, font: { size: 17 } }, margin: { l: 62, r: 8, t: 22, b: 50 } }), CFG);
       const cv_ = X.attn.curves, band = (k, col, name) => [{ x: cv_[k].r.concat(cv_[k].r.slice().reverse()), y: cv_[k].hi.concat(cv_[k].lo.slice().reverse()), fill: 'toself', fillcolor: col + '33', line: { width: 0 }, hoverinfo: 'skip', showlegend: false },
         { x: cv_[k].r, y: cv_[k].med, mode: 'lines', name, line: { color: col, width: 2.4 } }];
       Plotly.react('att-plot', [...band('local', '#6b6a66', 'local heads'), ...band('long', C.chi, 'long-range heads (30 Å layers)'), { x: [1, 45], y: [1, 1], mode: 'lines', line: { color: '#b5b4ae', dash: 'dash', width: 1 }, showlegend: false, hoverinfo: 'skip' }],
         baseLayout({ xaxis: axis('Pair distance (Å)', { type: 'log', range: [Math.log10(0.9), Math.log10(40)], tickvals: [1, 2, 5, 10, 20, 30], tickformat: '~g' }), yaxis: axis('Attention × n', { type: 'log', range: [-3.1, 2.2], tickvals: [1e-3, 1e-2, 0.1, 1, 10, 100], tickformat: '~g' }),
-          legend: { x: 0.02, y: 0.04, yanchor: 'bottom', font: { size: 10 }, bgcolor: 'rgba(0,0,0,0)' }, margin: { l: 62, r: 8, t: 6, b: 45 } }), CFG);
+          legend: { x: 0.02, y: 0.04, yanchor: 'bottom', font: { size: 17 }, bgcolor: 'rgba(0,0,0,0)' }, margin: { l: 62, r: 8, t: 6, b: 45 } }), CFG);
       setTimeout(upd, 400); upd();
     })();
   }).catch(e => { console.warn('how section', e); fail('sweep-plot', e); });

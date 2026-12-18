@@ -5,14 +5,14 @@
   const C = {
     chi: '#f58231', chiDeep: '#b4520a', chiMid: '#f8a566', chiLight: '#fbc9a0',
     uma: '#2a6fc4', umaS: '#4f8fd6', umaOld: '#7f9cc0', esen: '#173f78',
-    gray: '#8a8880', grayText: '#6b6a66', ink: '#14130f', grid: '#ece9e2', purple: '#7047ad',
+    gray: '#8a8880', grayText: '#3f3e3a', ink: '#14130f', grid: '#ece9e2', purple: '#7047ad',
   };
   const DARK = document.documentElement.getAttribute('data-theme') !== 'light';
-  if (DARK) Object.assign(C, { ink: '#e8ebf0', grid: '#262d3a', grayText: '#a9b2bf', esen: '#6b86d6', bg: '#151a23', chiText: '#ff9a52', axisLine: '#3a4352', minorGrid: '#1d2430', beige: '#2a2418' });
+  if (DARK) Object.assign(C, { ink: '#e8ebf0', grid: '#262d3a', grayText: '#c6cedb', esen: '#6b86d6', bg: '#151a23', chiText: '#ff9a52', axisLine: '#3a4352', minorGrid: '#1d2430', beige: '#2a2418' });
   else Object.assign(C, { bg: '#fff', chiText: '#b4520a', axisLine: '#bdbab2', minorGrid: '#f4f2ed', beige: '#f3ede1' });
   const NARROW = window.innerWidth < 700;
-  const FONT = { family: "'Noto Sans', sans-serif", size: 13, color: C.ink };
-  const CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'] };
+  const FONT = { family: "'Noto Sans', sans-serif", size: 17, color: C.ink };
+  const CFG = { responsive: true, displaylogo: false, displayModeBar: false, scrollZoom: false, doubleClick: false };
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const loadJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); });
@@ -20,17 +20,17 @@
 
   function axis(title, extra) {
     return Object.assign({ title: { text: title, standoff: 8 }, gridcolor: C.grid, gridwidth: 1, griddash: 'dot',
-      linecolor: C.axisLine, mirror: true, automargin: true, ticks: 'outside', zeroline: false }, extra || {});
+      linecolor: C.axisLine, mirror: true, automargin: true, ticks: 'outside', zeroline: false, fixedrange: true }, extra || {});
   }
   const LOGX = { dtick: 1, minor: { ticks: 'outside', showgrid: true, gridcolor: C.minorGrid, griddash: 'dot' }, tickformat: '~g', exponentformat: 'power' };
   const T125 = { tickmode: 'array', tickvals: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000], tickformat: '~g', minor: { ticks: '', showgrid: false } };
   function baseLayout(extra) {
-    const out = Object.assign({ font: FONT, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', margin: { l: 70, r: 20, t: 20, b: 55 },
+    const out = Object.assign({ dragmode: false, font: FONT, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', margin: { l: 70, r: 20, t: 20, b: 55 },
       hoverlabel: { font: FONT }, legend: { bgcolor: 'rgba(0,0,0,0)' } }, extra || {});
     if (NARROW) {
-      out.font = Object.assign({}, FONT, { size: 11 });
+      out.font = Object.assign({}, FONT, { size: 14 });
       out.margin = Object.assign({}, out.margin, { l: Math.min(out.margin.l || 60, 56), r: Math.min(out.margin.r || 10, 10) });
-      out.legend = Object.assign({}, out.legend, { font: { size: 10 } });
+      out.legend = Object.assign({}, out.legend, { font: { size: 14 } });
     }
     return out;
   }
@@ -67,7 +67,7 @@
       { n: 'S', full: 'χ₀ S (79M)', E: 61.51, F: 11.25, ms32: 2.85, msF: 1.69 },
     ];
     const uma = [
-      { full: 'UMA-S 1.2.1', fast: 'nitro', E: 42.4, F: 7.24, ms32: 41.31, msF: 12.29, c: C.umaS },
+      { full: 'UMA-S 1.2.1', fast: 'nitro, 12/16/26', E: 42.4, F: 7.24, ms32: 41.31, msF: 12.29, c: C.umaS },
       { full: 'UMA-M 1.1', fast: 'multigpu', single: true, E: 48.84, F: 5.966, ms32: 328.85, msF: 121.65, c: C.esen },
     ];
     const dpa = [['Nano', 8.02, 0.776, 8.41], ['Mini', 4.97, 0.502, 10.27], ['Neo', 2.91, 0.332, 14.73],
@@ -95,32 +95,24 @@
             marker: { symbol: 'square', size: 10, color: u.c, line: { color: u.c, width: 2 } }, hovertemplate: '<b>' + u.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
           return;
         }
-        T.push({ x: [nsday(u.ms32), nsday(u.msF)], y: [u[k], u[k]], mode: 'lines+markers', showlegend: false, line: { color: u.c, width: 1.5 },
-          marker: { symbol: 'square', size: [10, 0], color: C.bg, line: { color: u.c, width: 2 } },
-          hovertemplate: '<b>' + u.full + ' (fp32)</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
         T.push({ x: [nsday(u.msF)], y: [u[k]], mode: NARROW ? 'markers' : 'markers+text', name: u.full + ' (' + u.fast + ')', text: ['  ' + u.full], textposition: 'middle right', textfont: { color: u.c },
           marker: { symbol: 'square', size: 10, color: u.c, line: { color: u.c, width: 2 } },
           hovertemplate: '<b>' + u.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
       });
       T.push({ x: chi.map(m => nsday(m.msF)), y: chi.map(m => m[k]), mode: 'lines', name: chiLabel + ' frontier (bf16)', line: { color: C.chi, width: 2.5, dash: 'dot' }, hoverinfo: 'skip', showlegend: false });
       chi.forEach(m => {
-        T.push({ x: [nsday(m.ms32), nsday(m.msF)], y: [m[k], m[k]], mode: 'lines+markers', showlegend: false, line: { color: C.chi, width: 1.8 },
-          marker: { symbol: 'circle', size: [10, 0], color: C.bg, line: { color: C.chi, width: 2.5 } },
-          hovertemplate: '<b>' + m.full + ' (fp32)</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
-        T.push({ x: [nsday(m.msF)], y: [m[k]], mode: NARROW ? 'markers' : 'markers+text', name: m.full, text: [m.n], textposition: 'middle right', textfont: { size: 15, color: C.chiText },
+        T.push({ x: [nsday(m.msF)], y: [m[k]], mode: NARROW ? 'markers' : 'markers+text', name: m.full, text: [m.n === 'T' ? 'Teacher' : m.n], textposition: 'bottom right', textfont: { size: 17, color: C.chiText },
           marker: { symbol: 'circle', size: 13, color: C.chi, line: { color: C.chi, width: 2.5 } },
           hovertemplate: '<b>' + m.full + '</b><br>%{x:.2f} ns/day<br>%{y:.3g} ' + unit + '<extra></extra>' });
       });
-      T.push({ x: [null], y: [null], mode: 'markers', name: 'Open marker: fp32', marker: { symbol: 'circle', size: 10, color: C.bg, line: { color: C.grayText, width: 2 } }, hoverinfo: 'skip' });
-      T.push({ x: [null], y: [null], mode: 'markers', name: 'Filled marker: bf16 / Nitro', marker: { symbol: 'circle', size: 10, color: C.grayText }, hoverinfo: 'skip' });
       const L = baseLayout({
         margin: NARROW ? { l: 48, r: 6, t: 6, b: 48 } : { l: 70, r: 15, t: 10, b: 60 },
         xaxis: axis(NARROW ? 'MD speed (ns/day)' : 'MD speed, 1,000 atoms, 1 fs (ns/day)', xs() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
         yaxis: axis((k === 'E' ? (NARROW ? 'Energy MAE (meV)' : 'Total-energy MAE (meV / system)') : (NARROW ? 'Force MAE (meV/Å)' : 'Force MAE (meV / Å)')), ys() === 'log' ? Object.assign({ type: 'log' }, LOGX, T125) : { type: 'linear' }),
-        legend: NARROW ? { orientation: 'h', y: -0.14, x: 0, yanchor: 'top', entrywidth: 160, entrywidthmode: 'pixels', font: { size: 10 } } : { orientation: 'h', y: -0.2, x: 0 },
+        legend: NARROW ? { orientation: 'h', y: -0.14, x: 0, yanchor: 'top', entrywidth: 160, entrywidthmode: 'pixels', font: { size: 14 } } : { orientation: 'h', y: -0.2, x: 0 },
         annotations: [
           { xref: 'paper', yref: 'paper', axref: 'paper', ayref: 'paper', x: 0.975, y: 0.04, ax: 0.875, ay: 0.17, showarrow: true, arrowhead: 2, arrowsize: 1.4, arrowwidth: 4, arrowcolor: C.chi, text: '' },
-          { xref: 'paper', yref: 'paper', x: 0.86, y: 0.17, xanchor: 'right', yanchor: 'bottom', showarrow: false, text: NARROW ? '' : '<b>Better</b>', font: { size: NARROW ? 13 : 17, color: C.chi } }],
+          { xref: 'paper', yref: 'paper', x: 0.86, y: 0.17, xanchor: 'right', yanchor: 'bottom', showarrow: false, text: NARROW ? '' : '<b>Better</b>', font: { size: NARROW ? 13 : 19, color: C.chi } }],
       });
       Plotly.react('pareto-plot', T, L, CFG);
     }
@@ -144,14 +136,15 @@
     // MACE: keep only MACE-POLAR-1 L
     const models = [...by.values()].filter(m => !m.name.startsWith('MACE') || m.name === 'MACE-POLAR-1 L');
     models.forEach(m => { m.s.cu.sort((a, b) => a.n - b.n); m.s.water.sort((a, b) => a.n - b.n); });
+    const nice = n => n.replace('chi0', chiLabel).replace(' (bf16)', '').replace(/ fp32$/, ' high precision').replace(' (fp32)', ' (high precision)').replace(/ tf32$/, '').replace('nitro', 'Nitro (12/16/26)');
     const cnt = {};
     models.forEach(m => {
       if (m.chi) {
         const size = m.name.split(' ')[1], fp = m.name.includes('fp32');
-        m.color = CHI[size]; m.symbol = fp ? 'circle-open' : 'circle'; m.dash = fp ? 'dash' : 'solid'; m.label = m.name.replace('chi0', chiLabel); m.order = -1;
+        m.color = CHI[size]; m.symbol = fp ? 'circle-open' : 'circle'; m.dash = fp ? 'dash' : 'solid'; m.label = nice(m.name); m.order = -1;
       } else {
         const fi = Math.max(0, FAM.findIndex(f => f.m(m.name))); const f = FAM[fi]; m.fam = f.n; m.color = f.c;
-        const i = cnt[f.n] = (cnt[f.n] ?? -1) + 1; m.symbol = SYMS[i % SYMS.length]; m.dash = DASH[i % DASH.length]; m.label = m.name === 'UMA-S nitro' ? 'UMA-S nitro (bf16)' : m.name; m.order = fi;
+        const i = cnt[f.n] = (cnt[f.n] ?? -1) + 1; m.symbol = SYMS[i % SYMS.length]; m.dash = DASH[i % DASH.length]; m.label = nice(m.name); m.order = fi;
       }
     });
     models.sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -192,13 +185,13 @@
       const L = baseLayout({
         height: NARROW ? 1250 : 760, margin: { l: 75, r: 10, t: 30, b: NARROW ? 420 : 55 },
         xaxis: axis('Number of atoms', Object.assign({ type: 'log', domain: [0, 1], anchor: 'y' }, LOGX, { tickformat: '~s' })),
-        xaxis2: axis('', Object.assign({ type: 'log', domain: [0, 1], anchor: 'y2', matches: 'x', showticklabels: false }, LOGX)),
-        yaxis: axis(memlab, Object.assign({ type: 'log', domain: [0, 0.42], anchor: 'x' }, LOGX)),
-        yaxis2: axis(ylab, Object.assign({ type: 'log', domain: [0.58, 1], anchor: 'x2' }, LOGX)),
-        legend: NARROW ? { orientation: 'h', x: 0, y: -0.1, yanchor: 'top', font: { size: 10 }, tracegroupgap: 2 } : { x: 1.01, y: 1, xanchor: 'left', font: { size: 12 }, tracegroupgap: 2 },
+        xaxis2: axis('Number of atoms', Object.assign({ type: 'log', domain: [0, 1], anchor: 'y2', matches: 'x' }, LOGX, { tickformat: '~s' })),
+        yaxis: axis(memlab, Object.assign({ type: 'log', domain: [0, 0.4], anchor: 'x' }, LOGX)),
+        yaxis2: axis(ylab, Object.assign({ type: 'log', domain: [0.6, 1], anchor: 'x2' }, LOGX)),
+        legend: NARROW ? { orientation: 'h', x: 0, y: -0.1, yanchor: 'top', font: { size: 14 }, tracegroupgap: 2 } : { x: 1.01, y: 1, xanchor: 'left', font: { size: 17 }, tracegroupgap: 2 },
         annotations: [
-          { xref: 'paper', yref: 'paper', x: 0, y: 1.035, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Speed</b> — ' + (sys === 'cu' ? 'Cu fcc crystal (periodic)' : 'Water droplet (non-periodic)') },
-          { xref: 'paper', yref: 'paper', x: 0, y: 0.465, showarrow: false, xanchor: 'left', font: { size: 14 }, text: '<b>Memory</b>' }],
+          { xref: 'paper', yref: 'paper', x: 0, y: 1.035, showarrow: false, xanchor: 'left', font: { size: 17 }, text: '<b>Speed</b> — ' + (sys === 'cu' ? 'Cu fcc crystal (periodic)' : 'Water droplet (non-periodic)') },
+          { xref: 'paper', yref: 'paper', x: 0, y: 0.5, showarrow: false, xanchor: 'left', font: { size: 17 }, text: '<b>Memory</b>' }],
       });
       Plotly.react('speed-plot', T, L, CFG);
     }
@@ -213,7 +206,7 @@
 
   }).catch(e => fail('speed-plot', e));
 
-  // ------------------------------------------------------------------ Droplet visualisation
+  // ------------------------------------------------------------------ Droplet visualisation: one molecule -> 1B atoms -> Mycoplasma for scale
   (function droplet() {
     const cv = $('#drop'), ctx = cv.getContext('2d');
     let W = 0, H = 0, dpr = 1;
@@ -222,125 +215,146 @@
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
     }
     window.addEventListener('resize', resize); resize();
-    // seeded RNG
     let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.283185 * rnd());
+    const RHO = 33.4, K = 4 * Math.PI * RHO / 3, R_DROP = 133.5, N_ATOMS = 1e9;   // molecules / nm^3; droplet radius (nm)
+    const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
-    // whole droplet: points in unit ball
+    // unit-ball point cloud for the big droplet
     const NB = 16000, ball = new Float32Array(NB * 3);
     for (let i = 0; i < NB; i++) {
       let x, y, z; do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; } while (x * x + y * y + z * z > 1);
       ball[3 * i] = x; ball[3 * i + 1] = y; ball[3 * i + 2] = z;
     }
-    // patch of liquid water below a flat surface (z = 0 up), 6 x 6 x 2.6 nm
-    const cell = Math.pow(1 / 33.4, 1 / 3), LX = 6, LZ = 2.6, atoms = [];
-    function randOrient() { // rotation as 3 orthonormal vectors
-      const a = [gauss(), gauss(), gauss()]; let n = Math.hypot(...a); a.forEach((_, i) => a[i] /= n);
-      let b = [gauss(), gauss(), gauss()]; const d = b[0] * a[0] + b[1] * a[1] + b[2] * a[2]; b = b.map((v, i) => v - d * a[i]); n = Math.hypot(...b); b = b.map(v => v / n);
-      return [a, b];
+    // molecular lattice (jittered, sorted centre-out so the ball grows shell by shell)
+    const cell = Math.pow(1 / RHO, 1 / 3), NL = 30000, mols = [];
+    const th = 104.5 / 2 * Math.PI / 180, dOH = 0.0957;
+    for (let ix = -22; ix <= 22; ix++) for (let iy = -22; iy <= 22; iy++) for (let iz = -22; iz <= 22; iz++) {
+      const x = ix * cell + (rnd() - 0.5) * 0.1, y = iy * cell + (rnd() - 0.5) * 0.1, z = iz * cell + (rnd() - 0.5) * 0.1, r = Math.hypot(x, y, z);
+      if (r > 7) continue;
+      let a, b;
+      if (!ix && !iy && !iz) { a = [0, 1, 0]; b = [1, 0, 0]; } else {
+        a = [gauss(), gauss(), gauss()]; let n = Math.hypot(...a); a = a.map(v => v / n);
+        b = [gauss(), gauss(), gauss()]; const d = b[0] * a[0] + b[1] * a[1] + b[2] * a[2]; b = b.map((v, i) => v - d * a[i]); n = Math.hypot(...b); b = b.map(v => v / n);
+      }
+      const h = sg => [dOH * (Math.cos(th) * a[0] + sg * Math.sin(th) * b[0]), dOH * (Math.cos(th) * a[1] + sg * Math.sin(th) * b[1]), dOH * (Math.cos(th) * a[2] + sg * Math.sin(th) * b[2])];
+      mols.push({ p: [x, y, z], h1: h(1), h2: h(-1), r: ix || iy || iz ? r : -1 });
     }
-    for (let ix = 0; ix < LX / cell; ix++) for (let iy = 0; iy < LX / cell; iy++) for (let iz = 0; iz < LZ / cell; iz++) {
-      const z0 = -(iz + 0.5) * cell + (rnd() - 0.5) * 0.12; if (iz === 0 && rnd() < 0.22) continue; // rough surface
-      const cx = (ix + 0.5) * cell - LX / 2 + (rnd() - 0.5) * 0.12, cy = (iy + 0.5) * cell - LX / 2 + (rnd() - 0.5) * 0.12;
-      const [a, b] = randOrient(), th = 104.5 / 2 * Math.PI / 180, d = 0.0957;
-      // bisector = a, in-plane perpendicular = b
-      const h = s => [cx + d * (Math.cos(th) * a[0] + s * Math.sin(th) * b[0]), cy + d * (Math.cos(th) * a[1] + s * Math.sin(th) * b[1]), z0 + d * (Math.cos(th) * a[2] + s * Math.sin(th) * b[2])];
-      const O = [cx, cy, z0], H1 = h(1), H2 = h(-1);
-      atoms.push({ p: O, t: 0 }, { p: H1, t: 1, o: O }, { p: H2, t: 1, o: O });
-    }
+    mols.sort((u, v) => u.r - v.r); mols.length = Math.min(NL, mols.length);
 
-    const view = { yaw: 0.6, pitch: 0.35, mode: 0 };
-    const MODES = [
-      { scale: 0.46, cap: '1,000,000,000 atoms · 333 million H₂O · diameter ≈ 267 nm', bar: ['267 nm', 267] },
-      { scale: 120, cap: 'A 1.8 nm slice through the surface: liquid water against vacuum', bar: ['1 nm', 1] },
-      { scale: 300, cap: 'Individual H₂O molecules at the surface (a 0.9 nm slice)', bar: ['0.5 nm', 0.5] },
-    ];
-    let drag = null, spin = true;
-    $('#drop-spin').addEventListener('change', e => { spin = e.target.checked; });
-    seg('drop-zoom', v => {
-      view.mode = +v; view.pitch = view.mode === 0 ? 0.35 : 0.12; view.yaw = view.mode === 0 ? 0.6 : 0.25;
-      updateCaption();
-    });
-    function updateCaption() {
-      const m = MODES[view.mode]; $('#drop-cap').textContent = m.cap;
-      const px = (m.scale * (view.mode === 0 ? Math.min(W, H) / 2 : 1)) * m.bar[1];
-      $('#drop-bar').innerHTML = '<i style="width:' + Math.round(px) + 'px"></i>' + m.bar[0];
-    }
+    const view = { yaw: 0, pitch: 0 }; let drag = null, vis = false, t0 = null;
     cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointerup', () => { drag = null; });
-    cv.addEventListener('pointermove', e => {
-      if (!drag) return;
-      view.yaw += (e.clientX - drag.x) * 0.008; view.pitch += (e.clientY - drag.y) * 0.008;
-      if (view.mode === 0) view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch)); else { view.pitch = Math.max(-0.1, Math.min(0.6, view.pitch)); view.yaw = Math.max(-0.7, Math.min(0.7, view.yaw)); }
-      drag = { x: e.clientX, y: e.clientY };
-    });
+    cv.addEventListener('pointermove', e => { if (!drag) return; view.yaw += (e.clientX - drag.x) * 0.008; view.pitch = clamp(view.pitch + (e.clientY - drag.y) * 0.008, -1.4, 1.4); drag = { x: e.clientX, y: e.clientY }; });
+    new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !vis) t0 = null; vis = v; }, { threshold: 0.3 }).observe(cv);
+
+    const T_HOLD0 = 0.6, T_ZOOM = 6.5, T_PAN = 1, T_IN = 2.2, T_HOLD1 = 6.5, T_OUT = 0.8, T_LOOP = T_HOLD0 + T_ZOOM + T_PAN + T_IN + T_HOLD1 + T_OUT;
+    const nice = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+    const fmtLen = L => L < 1 ? (L * 10) + ' Å' : L + ' nm';
+    const countEl = $('#drop-count'), capEl = $('#drop-cap'), barEl = $('#drop-bar'), frameEl = document.querySelector('.dropframe');
+    let lastBar = '', lastCap = ''; const FORCE = new URLSearchParams(location.search).get('t');
 
     function project(x, y, z) {
       const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
-      // patch modes: z is "up"; swap so surface normal points up on screen
-      let X = x, Y = y, Z = z;
-      if (view.mode > 0) { X = x; Y = z; Z = -y; }
-      const x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy;
-      const y2 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp;
-      return [x1, y2, z2];
+      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+      return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
     }
-    let last = performance.now();
-    function frame(t) {
-      const dtm = Math.min(50, t - last); last = t;
-      if (spin && !drag) { if (view.mode === 0) view.yaw += dtm * 0.00035; else view.yaw = 0.3 * Math.sin(t * 0.0005); }
-      if (W === 0) resize();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      const m = MODES[view.mode];
-      if (view.mode === 0) {
-        const R = Math.min(W, H) * 0.5 * m.scale * 1.9, cx = W / 2, cy = H / 2;
-        // soft rim
-        const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.03);
+    // Mycoplasma: whole-cell 3D model (Maritan et al., CC BY 4.0), a ~290 nm sphere
+    const cellImg = new Image(); cellImg.src = './static/img/mycoplasma.webp';
+    function bacterium(cx, cy, D, t, alpha) {   // D = diameter in px
+      if (!cellImg.complete || !cellImg.naturalWidth) return;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy + 3 * Math.sin(t * 1.3)); ctx.rotate(0.04 * Math.sin(t * 0.7));
+      ctx.shadowColor = 'rgba(150,235,205,.35)'; ctx.shadowBlur = 18;
+      ctx.drawImage(cellImg, -D / 2, -D / 2, D, D);
+      ctx.restore();
+    }
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!vis && FORCE === null) return;
+      if (W === 0) resize(); if (t0 === null) t0 = now;
+      const t = FORCE !== null ? +FORCE : ((now - t0) / 1000) % T_LOOP, tm = FORCE !== null ? +FORCE : (now - t0) / 1000;
+      // timeline
+      const sZoom = sm((t - T_HOLD0) / T_ZOOM), tp = t - T_HOLD0 - T_ZOOM, pan = sm(tp / T_PAN), tin = t - T_HOLD0 - T_ZOOM - T_PAN, inn = sm(tin / T_IN);
+      const fade = t > T_LOOP - T_OUT ? 1 - (t - (T_LOOP - T_OUT)) / T_OUT : 1;
+      const narrow = W < 520, Rfit = Math.min(H * 0.36, W * (narrow ? 0.2 : 0.22)), ppn1 = Rfit / R_DROP;
+      // the ball's on-screen radius grows with the atom count; the count is exactly what the ball holds at the scale-bar scale
+      // drawn geometry: the ball grows with the atom count, then the camera pulls back a little (zf)
+      const NM_END = N_ATOMS / 3, LN = Math.log(NM_END);
+      const geo = z => { const sg = clamp(z / 0.88, 0, 1), n = Math.exp(lerp(0, LN, sg)), rr = Math.cbrt(n / K); return { sg, n, rr, ppn: Rfit * (0.45 + 0.55 * sg) / rr * (1 - 0.14 * sm((z - 0.88) / 0.12)) }; };
+      const G = geo(sZoom), sRead = G.sg, Nm = G.n, r = G.rr, ppn = G.ppn, zf = 1 - 0.14 * sm((sZoom - 0.88) / 0.12);
+      // counter + scale bar: run 3 atoms -> 1B and stop for good once the water leaves the red-oxygen (ball-and-stick) style
+      let sSw = 1; for (let z = 0; z <= 1; z += 0.004) if (0.1 * geo(z).ppn < 2.4) { sSw = z; break; }
+      const sR = clamp(sZoom / sSw, 0, 1), Nread = Math.exp(lerp(0, LN, sR));
+      const ppnRead = Rfit * (0.45 + 0.55 * sR) / Math.cbrt(Nread / K);
+      const atomsN = sR >= 1 ? N_ATOMS : Math.max(3, Math.round(Nread * 3));
+      if (!drag) { const spin = clamp((Nm - 1) / 150, 0, 1); view.yaw += (spin * 0.0035) * (1); view.pitch = lerp(view.pitch, 0.3 * spin, 0.05); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = fade;
+      const cx = lerp(W / 2, W * (narrow ? 0.25 : 0.28), pan), cy = H / 2, rpx = r * ppn;
+      // ---- the water
+      const nShow = Math.floor(Math.min(Nm, NL));
+      const latA = Nm <= NL ? 1 : clamp(1 - (Nm - NL) / (NL * 0.6), 0, 1), cloudA = Nm <= NL ? 0 : clamp((Nm - NL) / (NL * 0.6), 0, 1);
+      if (latA > 0) {
+        const rO = 0.1 * ppn, disc = rO >= 2.4, list = [];
+        for (let i = 0; i < nShow; i++) { const m = mols[i], p = project(m.p[0], m.p[1], m.p[2]); list.push([p, m]); }
+        if (disc) list.sort((u, v) => u[0][2] - v[0][2]);
+        ctx.globalAlpha = fade * latA;
+        if (disc) {
+          for (const [p, m] of list) {
+            const sx = cx + p[0] * ppn, sy = cy - p[1] * ppn, dep = clamp((p[2] / Math.max(r, 0.3) + 1) / 2, 0, 1), b = 0.55 + 0.45 * dep;
+            [m.h1, m.h2].forEach(h => {
+              const hp = project(m.p[0] + h[0], m.p[1] + h[1], m.p[2] + h[2]), hx = cx + hp[0] * ppn, hy = cy - hp[1] * ppn;
+              ctx.strokeStyle = 'rgba(220,220,230,.7)'; ctx.lineWidth = Math.max(1, 0.012 * ppn); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
+              ctx.fillStyle = 'rgb(' + (242 * b | 0) + ',' + (242 * b | 0) + ',' + (245 * b | 0) + ')'; ctx.beginPath(); ctx.arc(hx, hy, Math.max(1, 0.055 * ppn), 0, 6.2832); ctx.fill();
+            });
+            ctx.fillStyle = 'rgb(' + (255 * b | 0) + ',' + (90 * b | 0) + ',' + (74 * b | 0) + ')'; ctx.beginPath(); ctx.arc(sx, sy, rO, 0, 6.2832); ctx.fill();
+          }
+        } else {
+          ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(140,195,255,' + clamp(0.75 * 5000 / Math.max(nShow, 1), 0.14, 0.75).toFixed(2) + ')';
+          const sz = clamp(0.25 * ppn, 1.4, 3);
+          for (const [p] of list) ctx.fillRect(cx + p[0] * ppn - sz / 2, cy - p[1] * ppn - sz / 2, sz, sz);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }
+      if (cloudA > 0 || sRead >= 1) {
+        ctx.globalAlpha = fade * Math.max(cloudA, sRead >= 1 ? 1 : 0);
+        const g = ctx.createRadialGradient(cx, cy, rpx * 0.2, cx, cy, rpx * 1.03);
         g.addColorStop(0, 'rgba(60,110,180,0.15)'); g.addColorStop(0.92, 'rgba(80,140,220,0.22)'); g.addColorStop(1, 'rgba(120,180,255,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.03, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rpx * 1.03, 0, 6.2832); ctx.fill();
         ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < NB; i++) {
-          const p = project(ball[3 * i], ball[3 * i + 1], ball[3 * i + 2]);
-          const depth = (p[2] + 1) / 2; // 0 back .. 1 front
-          const a = 0.08 + 0.5 * depth * depth;
+          const p = project(ball[3 * i], ball[3 * i + 1], ball[3 * i + 2]), depth = (p[2] + 1) / 2, a = 0.08 + 0.5 * depth * depth;
           ctx.fillStyle = 'rgba(' + (110 + 90 * depth | 0) + ',' + (170 + 70 * depth | 0) + ',255,' + a.toFixed(3) + ')';
-          ctx.fillRect(cx + p[0] * R, cy - p[1] * R, 1.6, 1.6);
+          ctx.fillRect(cx + p[0] * rpx, cy - p[1] * rpx, 1.6, 1.6);
         }
         ctx.globalCompositeOperation = 'source-over';
-        // tiny "zoom" marker
-        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.stroke();
-        $('#drop-bar').innerHTML = '<i style="width:' + Math.round(R * 2) + 'px"></i>267 nm';
-      } else {
-        const S = m.scale, cx = W / 2, cy = H * (view.mode === 1 ? 0.22 : 0.16);
-        
-        const list = [];
-        for (let i = 0; i < atoms.length; i++) {
-          const a = atoms[i];
-          if (view.mode === 1 && Math.abs(a.p[1]) > 0.9) continue;
-          if (view.mode === 2 && (Math.abs(a.p[0]) > 1.15 || Math.abs(a.p[1]) > 0.45 || a.p[2] < -1.2)) continue;
-          const p = project(a.p[0], a.p[1], a.p[2]); list.push([p, a]);
-        }
-        list.sort((u, v) => u[0][2] - v[0][2]);
-        const rO = (view.mode === 1 ? 0.1 : 0.07) * S, rH = (view.mode === 1 ? 0.055 : 0.04) * S;
-        for (const [p, a] of list) {
-          const sx = cx + p[0] * S, sy = cy - p[1] * S;
-          const dep = Math.max(0, Math.min(1, (p[2] + 3) / 6));
-          if (a.t === 1 && view.mode === 2) { // bond
-            const q = project(a.o[0], a.o[1], a.o[2]); ctx.strokeStyle = 'rgba(220,220,230,.7)'; ctx.lineWidth = 0.012 * S;
-            ctx.beginPath(); ctx.moveTo(cx + q[0] * S, cy - q[1] * S); ctx.lineTo(sx, sy); ctx.stroke();
-          }
-          const r = a.t === 0 ? rO : rH, b = 0.55 + 0.45 * dep;
-          ctx.fillStyle = a.t === 0 ? 'rgb(' + (255 * b | 0) + ',' + (90 * b | 0) + ',' + (74 * b | 0) + ')' : 'rgb(' + (242 * b | 0) + ',' + (242 * b | 0) + ',' + (245 * b | 0) + ')';
-          ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.8, r), 0, 6.2832); ctx.fill();
-        }
-        // vacuum label
-        ctx.fillStyle = 'rgba(200,215,235,.6)'; ctx.font = '12px Noto Sans, sans-serif'; ctx.fillText('vacuum', 14, 24);
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, rpx, 0, 6.2832); ctx.stroke();
       }
-      requestAnimationFrame(frame);
+      // ---- Mycoplasma slides in from the right (0.3 um across, same scale as the droplet)
+      if (inn > 0) {
+        const D = 290 * ppn1 * zf, bx = lerp(W + D * 0.9, W * (narrow ? 0.74 : 0.72), inn), by = cy - 10;
+        ctx.globalAlpha = fade; bacterium(bx, by, D, tm, 1);
+        ctx.globalAlpha = fade * clamp((inn - 0.6) / 0.4, 0, 1); ctx.textAlign = 'center';
+        const lines = [['Mycoplasma Bacterium', narrow ? 16 : 19, '600', '#e8f6ee'], ['≈ 0.3 µm across', narrow ? 14 : 17, '400', 'rgba(232,246,238,.85)']];
+        if (narrow) lines.push(['Image by Martina Maritan,', 11, '400', 'rgba(232,246,238,.65)'], ['Scripps Research (CC BY 4.0)', 11, '400', 'rgba(232,246,238,.65)']);
+        else lines.push(['Image by Martina Maritan, Scripps Research (CC BY 4.0)', 13, '400', 'rgba(232,246,238,.6)']);
+        let ly = by + 0.5 * D + (narrow ? 20 : 24);
+        lines.forEach(([txt, fs, wt, col]) => {
+          ctx.font = wt + ' ' + fs + 'px Noto Sans, sans-serif'; const tw = ctx.measureText(txt).width, lx = clamp(bx, tw / 2 + 6, W - tw / 2 - 6);
+          ctx.fillStyle = col; ctx.fillText(txt, lx, ly); ly += fs + (narrow ? 4 : 7);
+        });
+      }
+      ctx.globalAlpha = 1;
+      // ---- overlays: counter, caption, scale bar
+      countEl.textContent = atomsN.toLocaleString('en-US') + (atomsN === 1 ? ' atom' : ' atoms');
+      const full = sRead >= 1;
+      const cap = sR >= 1 ? '1,000,000,000 atoms · 333 million H₂O · diameter ≈ 267 nm' : (Nm < 2 ? 'A single water molecule, H₂O' : 'Liquid water, zooming out');
+      if (cap !== lastCap) { capEl.textContent = cap; lastCap = cap; }
+      frameEl.style.opacity = full && inn < 0.01 && t < T_LOOP - T_OUT ? 1 : 0;
+      let L = nice[0]; nice.forEach(v => { if (v * ppnRead <= 150) L = v; });
+      const bar = '<i style="width:' + Math.round(L * ppnRead) + 'px"></i>' + fmtLen(L);
+      if (bar !== lastBar) { barEl.innerHTML = bar; lastBar = bar; }
     }
-    const zq = new URLSearchParams(location.search).get('zoom');
-    if (zq) { const b = $('#drop-zoom button[data-v="' + zq + '"]'); if (b) b.click(); }
-    updateCaption();
     requestAnimationFrame(frame);
   })();
 
@@ -357,7 +371,6 @@
     let on = new Set(DEFAULT);
     const setSeg = seg('den-set', () => { on = new Set(DEFAULT); buildBoxes(); draw(); });
     const viewSeg = seg('den-view', draw);
-    $('#den-drift').addEventListener('change', draw);
 
     function buildBoxes() {
       const box = $('#den-models'); box.innerHTML = '';
@@ -369,7 +382,7 @@
       });
     }
     function draw() {
-      const set = setSeg(), view = viewSeg(), hide = $('#den-drift').checked, T = [], stats = [];
+      const set = setSeg(), view = viewSeg(), hide = false, T = [], stats = [];
       let lo = Infinity, hi = -Infinity;
       Object.entries(D[set]).forEach(([n, rows]) => {
         const r = rows.filter(x => !(hide && x.dr));
