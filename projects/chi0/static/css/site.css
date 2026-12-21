@@ -266,3 +266,15 @@ pre.bib { margin: .6rem 0 0; padding: 1rem 1.2rem; background: var(--panel); bor
 .hero-chi .au sup, .hero-chi .affil sup { font-size: .65em; }
 .hero-chi .eqnote { color: var(--muted); font-size: var(--fs-s); margin-top: .15rem; }
 .hero-chi h1 sub { color: var(--chi); }
+
+/* training set map */
+.tmap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 1.2rem; align-items: start; margin-top: 1rem; }
+.tmap-img { background: #0a0e14; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tmap-img img { display: block; width: 100%; height: auto; }
+.tmap-leg .row { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.tmap-leg .dot { width: 12px; height: 12px; border-radius: 50%; }
+.tmap-leg .n { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; font-size: .85em; }
+.tmap-leg .tot { font-weight: 700; border-bottom: 0; }
+@media (max-width: 860px) { .tmap { grid-template-columns: minmax(0, 1fr); } }
+.tmap-leg .hd { padding-top: 0; font-weight: 700; }
+.tmap-leg .hd .n { font-family: inherit; font-size: inherit; }

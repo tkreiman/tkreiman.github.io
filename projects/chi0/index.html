@@ -69,14 +69,13 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
     <span class="au">Kelvin Lee<sup>2</sup></span>
     <span class="au">Atul Thakur<sup>2</sup></span>
     <span class="au">Yutong Bai<sup>1</sup></span>
-    <span class="au">Justin Smith<sup>2</sup></span>
     <span class="au"><a href="https://a1k12.github.io/" target="_blank" rel="noopener">Aditi S. Krishnapriyan</a><sup>1</sup></span>
   </div>
   <div class="affil"><sup>1</sup>UC Berkeley &nbsp;&middot;&nbsp; <sup>2</sup>NVIDIA</div>
   <div class="eqnote"><sup>*</sup>Equal contribution, random order</div>
 
   <p class="lede">
-    We systematically examine atomistic modeling practices, from training to evaluation, to identify where the data-driven deep learning ethos offers advantages over hand-designed approaches. Guided by these insights, we train χ<sub>0</sub>—a graph-free model that learns atomic locality—on the largest available quantum chemistry datasets. <b>With a single set of weights, χ<sub>0</sub>  achieves state-of-the-art performance across diverse molecular, catalytic, and materials evaluations.</b> As data and compute continue to grow, the deep learning ethos will only become more relevant. χ<sub>0</sub>  provides a framework for harnessing this growth to tackle the next generation of data-driven computational chemistry problems. We release all of our code and weights, and we look forward to working with the community to continue pushing the frontier of data-driven computational chemistry.
+    Growing quantum chemistry datasets and compute create an opportunity for more general atomistic models.  We show that empirical laws can systematically guide this scaling of resources, informing chemistry-dependent data sampling and compute-optimal model sizes and hyperparameters, while also predicting how learned physical properties improve with scale. To study these scaling laws and efficiently leverage modern hardware, we develop χ<sub>0</sub>, a graph-free model that learns atomic locality from data. <b>With a single set of weights, χ<sub>0</sub> achieves state-of-the-art performance on both experimental and computational evaluations covering molecules, catalysts, and materials.</b> As data and compute expand, pairing general architectures with empirical scaling laws offers a principled path to exploring new chemistries and objectives without costly redesign for each task. We hope χ<sub>0</sub> provides a framework for harnessing these growing resources. We release all of our code and weights, and we look forward to working with the community to push the frontier of data-driven chemistry.
   </p>
 
   <div class="stats">
@@ -88,7 +87,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
 
   <div class="linkrow">
     <a class="lbtn" href="#" id="lnk-paper" target="_blank" rel="noopener" title="Paper link coming soon">&#128196; Paper</a>
-    <a class="lbtn" href="#" id="lnk-code" title="Placeholder: GitHub link coming soon">&#128187; Code</a>
+    <a class="lbtn" href="https://github.com/ASK-Berkeley/chi" id="lnk-code" title="GitHub code">&#128187; Code</a>
     <a class="lbtn" href="https://huggingface.co/collections/nvidia/alchemi" id="lnk-weights" target="_blank" rel="noopener" title="Model weights on Hugging Face">&#129303; Weights</a>
     <button class="lbtn" id="lnk-cite" title="Copies BibTeX to the clipboard">&#10066; BibTeX</button>
   </div>
@@ -114,7 +113,7 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
   <p class="desc">χ<sub>0</sub> has the lowest errors on average across all tasks, with significantly lower errors on the charge and spin evaluations.</p>
   <div class="card summary-card" id="omol-avg"></div>
   <div class="tgrid" id="omol-grid"></div>
-  <p class="note">*Closed-source model (hatched bars). OMol25 Leaderboard snapshot 12/16/26 (see <a href="https://huggingface.co/spaces/facebook/fairchem_leaderboard" target="_blank" rel="noopener">live leaderboard</a>)</p>
+  <p class="note">*Orb-v4 is a closed-source model (hatched bars). OMol25 Leaderboard snapshot 12/16/26 (see <a href="https://huggingface.co/spaces/facebook/fairchem_leaderboard" target="_blank" rel="noopener">live leaderboard</a>)</p>
 </div></section>
 
 <section class="sec" id="water"><div class="wrap">
@@ -242,12 +241,18 @@ html.locked body > *:not(#gate) { visibility: hidden !important; }
     <div class="card dark"><canvas id="at-cv" class="cv dk" style="height:420px"></canvas><div class="simread" id="at-read"></div></div>
     <div class="card"><div id="cut-plot" class="plot" style="height:200px"></div><div id="att-plot" class="plot" style="height:230px"></div></div>
   </div>
-  <p class="desc">Systematically scaling these three components—model, data, and computation—resulted in  χ<sub>0</sub>, pushing the accuracy-speed frontier for MLIPs. For more details and further evaluations, check out <a href="#" class="plink" target="_blank" rel="noopener">our paper</a>!</p>
-</div></section>
+  <p class="desc">Systematically scaling these three components—model, data, and computation—resulted in  χ<sub>0</sub>, pushing the accuracy-speed frontier for MLIPs. We visualize below χ<sub>0</sub>'s learned embeddings across the structures in the training datasets.</p>
+  <div class="tmap">
+    <div class="tmap-img"><img src="static/img/training_map.jpg" width="2400" height="1350" alt="Map of 548 million training structures coloured by dataset family" loading="lazy"></div>
+    <div class="tmap-leg"><div class="row hd"><span></span><span></span><span class="n"># of Structures</span></div><div class="row"><span class="dot" style="background:#FF9F43"></span><span>OMol25</span><span class="n">141,091,360</span></div><div class="row"><span class="dot" style="background:#FF5C5C"></span><span>OPoly26</span><span class="n">5,898,906</span></div><div class="row"><span class="dot" style="background:#7FB6FF"></span><span>OMat24</span><span class="n">87,435,197</span></div><div class="row"><span class="dot" style="background:#4DD0E1"></span><span>sAlex25</span><span class="n">16,338,755</span></div><div class="row"><span class="dot" style="background:#5EE6A8"></span><span>OC20</span><span class="n">228,978,704</span></div><div class="row"><span class="dot" style="background:#B5E853"></span><span>OC22</span><span class="n">5,578,022</span></div><div class="row"><span class="dot" style="background:#F4E04D"></span><span>OC25</span><span class="n">7,438,628</span></div><div class="row"><span class="dot" style="background:#C792EA"></span><span>ODAC25</span><span class="n">30,584,940</span></div><div class="row"><span class="dot" style="background:#FF8ED1"></span><span>OMC25</span><span class="n">24,870,226</span></div><div class="row tot"><span></span><span>All</span><span class="n">548,214,738</span></div></div>
+  </div>
+  <p class="desc">For more details and further evaluations, check out <a href="#" class="plink" target="_blank" rel="noopener">our paper</a>!</p>
+</div>
+</section>
 
 <section class="sec" id="ack"><div class="wrap">
   <h2>Acknowledgements</h2>
-  <p class="desc">We would like to thank Sanjeev Raja, Ishan Amin, Yue Jian, Ivan Kuang, Boyu Qie, Theo Sternlieb, Nithin Chalapathi, Yiheng Du, Kai Nelson, Lucas Aschenbach, and the members of the ASK lab for helpful feedback and discussions on earlier versions of this work. We also would like to thank Sam Blau, Dallas Foster, Sanjay Choudhry, Ying Shi Teh, Zhuotao Jin, Sara Schumacher, and Bruce McGowan from NVIDIA. This material is based upon work supported by the U.S. Department of Energy, Office of Science, Office of Advanced Scientific Computing Research, via the RAPIDS Institute under the Scientific Discovery through Advanced Computing (SciDAC) program. This work was partially funded by the Office of Science, Office of Basic Energy Sciences in the Chemical Sciences, Geosciences, and Biosciences subprogram at Lawrence Berkeley National Laboratory under contract #DE-AC02-05CH11231. This research used resources of the National Energy Research Scientific Computing Center (NERSC), a Department of Energy User Facility using NERSC award ASCR-ERCAP0037412.</p>
+  <p class="desc">We would like to thank Sanjeev Raja, Ishan Amin, Yue Jian, Ivan Kuang, Boyu Qie, Theo Sternlieb, Nithin Chalapathi, Yiheng Du, Kai Nelson, Lucas Aschenbach, and the members of the ASK lab for helpful feedback and discussions on earlier versions of this work. We also would like to thank Justin Smith, Sam Blau, Dallas Foster, Sanjay Choudhry, Ying Shi Teh, Zhuotao Jin, Sara Schumacher, and Bruce McGowan from NVIDIA. This material is based upon work supported by the U.S. Department of Energy, Office of Science, Office of Advanced Scientific Computing Research, via the RAPIDS Institute under the Scientific Discovery through Advanced Computing (SciDAC) program. This work was partially funded by the Office of Science, Office of Basic Energy Sciences in the Chemical Sciences, Geosciences, and Biosciences subprogram at Lawrence Berkeley National Laboratory under contract #DE-AC02-05CH11231. This research used resources of the National Energy Research Scientific Computing Center (NERSC), a Department of Energy User Facility using NERSC award ASCR-ERCAP0037412.</p>
 </div></section>
 
 <section class="sec alt" id="bibtex"><div class="wrap">

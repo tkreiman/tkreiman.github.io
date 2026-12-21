@@ -180,7 +180,7 @@
     const T = [
       { p: 'Eg', title: 'Formation energy', sub: 'Energy released when elements combine into the crystal (meV/atom).', anim: aForm },
       { p: 'dg', title: 'Fingerprint distance', sub: 'How far the relaxed structure drifts from the DFT one (mean structural distance).', anim: aFinger },
-      { p: 'cp', title: 'Heat capacity', sub: 'Energy needed to warm the crystal: how atoms vibrate (J/mol-atom/K).', anim: aHeat },
+      { p: 'cp', title: 'Heat capacity', sub: 'Energy needed to warm the crystal (J/mol-atom/K).', anim: aHeat },
       { p: 'kk', title: 'Lattice conductivity', sub: 'How well vibrations carry heat (log₁₀ W/m/K).', anim: aKappa },
       { p: 'ar', title: 'Adsorption energy', sub: 'How strongly a molecule binds to a surface (eV).', anim: aAds },
     ].map(t => Object.assign(t, { v: val(t.p), fmt: g }));
